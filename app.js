@@ -1,7 +1,7 @@
 'use strict';
 // Barber — журнал записей одного барбера. Данные хранятся только на телефоне (IndexedDB).
 (() => {
-const VER = '1.2';
+const VER = '1.3';
 const T = {
 uz:{cal:'Kalendar',cli:'Mijozlar',rep:'Hisobot',set:'Sozlamalar',day:'Kun',week:'Hafta',today:'Bugun',earned:'Ishlandi',served:'Mijozlar',avg:'O‘rtacha chek',left:'qoldi',sum:'so‘m',add:'Yozish',plan:'Kutilmoqda',done:'Bajarildi',noshow:'Kelmadi',dayoff:'Dam olish kuni',newrec:'Yangi yozuv',search:'Ism yoki telefon',newcl:'Yangi mijoz',name:'Ism',phone:'Telefon',note:'Izoh',notePh:'Masalan: yon tomonlar qisqa',save:'Saqlash',cancel:'Bekor qilish',amount:'Summa',move:'Ko‘chirish',del:'O‘chirish',delq:'Yozuv o‘chirilsinmi?',yesdel:'Ha, o‘chirish',back:'Orqaga',toplan:'Kutilmoqdaga qaytarish',call:'Qo‘ng‘iroq',busy:'Bu vaqt band',booked:'Yozildi',moved:'Ko‘chirildi',deleted:'O‘chirildi',savedT:'Saqlandi',visits:'tashrif',hist:'Tashriflar tarixi',month:'Oy',period:'Davr',revenue:'Tushum',vs:'oldingi davrga nisbatan',bydays:'Kunlar bo‘yicha',top:'Eng ko‘p to‘lagan mijozlar',lost:'Uzoq kelmaganlar',lostSub:'45 kundan ortiq kelmagan — qo‘ng‘iroq qilib chaqiring',lang:'Til',hours:'Ish vaqti',daysoff:'Dam olish kunlari',step:'Jadval qadami',min:'daq',pin:'Kirish',chpin:'PIN-kodni o‘zgartirish',bio:'Face ID / barmoq izi',bk:'Zaxira nusxa',exp:'Faylga saqlash',imp:'Fayldan tiklash',lastbk:'Oxirgi nusxa',bkWarn:'Bir haftadan ko‘p bo‘ldi — nusxa oling',lock:'Qulflash',enter:'PIN-kodni kiriting',newpin:'Yangi PIN-kod',again:'PIN-kodni takrorlang',wrong:'Noto‘g‘ri PIN-kod',pinok:'PIN-kod o‘zgartirildi',notfound:'Topilmadi',edit:'Tahrir',editcl:'Mijozni tahrirlash',delcl:'Mijozni o‘chirish',delclq:'Mijoz va uning tarixi o‘chirilsinmi?',needName:'Ismni kiriting',needAmt:'Summani kiriting',freeT:'Bo‘sh vaqtlar',noFree:'Bu kunda bo‘sh vaqt yo‘q',nobody:'Hozircha bo‘sh',noData:'Bu davrda tashrif yo‘q',
 gm:'Xayrli tong',gd:'Xayrli kun',ge:'Xayrli kech',nextCl:'Keyingi mijoz',firstRec:'Birinchi yozuv',noNext:'Kutilayotgan yozuv yo‘q',earnedDay:'kun davomida ishlandi',dayTotal:'Kun yakuni',sched:'Jadval',freeSlot:'Bo‘sh',bookCl:'Mijozni yozish',nearest:'Eng yaqin bo‘sh vaqt bugun',none:'yo‘q',date:'Sana',
@@ -20,8 +20,8 @@ visN:n=>{const a=n%10,b=n%100;return n+' '+(a===1&&b!==11?'визит':a>=2&&a<=
 recsN:n=>{const a=n%10,b=n%100;return n+' '+(a===1&&b!==11?'запись':a>=2&&a<=4&&(b<10||b>=20)?'записи':'записей')},
 waitS:n=>'Попробуйте через '+n+' сек'}
 };
-Object.assign(T.ru,{theme:'Тема',thDark:'Тёмная',thLight:'Светлая',unm:'Не отмечено',undo:'Отменить',lv_far:'Обзор',lv_mid:'Имена',lv_close:'Детали',swapQ:'Поменять местами?',swap:'Поменять',swapped:'Поменяли местами',offS:'Выходной',zin:'Крупнее',zout:'Мельче'});
-Object.assign(T.uz,{theme:'Mavzu',thDark:'Qorong‘i',thLight:'Yorug‘',unm:'Belgilanmagan',undo:'Qaytarish',lv_far:'Umumiy',lv_mid:'Ismlar',lv_close:'Batafsil',swapQ:'Almashtiraymi?',swap:'Almashtirish',swapped:'Almashtirildi',offS:'Dam olish',zin:'Kattaroq',zout:'Kichikroq'});
+Object.assign(T.ru,{exitQ:'Нажмите «Назад» ещё раз, чтобы выйти',theme:'Тема',thDark:'Тёмная',thLight:'Светлая',unm:'Не отмечено',undo:'Отменить',lv_far:'Обзор',lv_mid:'Имена',lv_close:'Детали',swapQ:'Поменять местами?',swap:'Поменять',swapped:'Поменяли местами',offS:'Выходной',zin:'Крупнее',zout:'Мельче'});
+Object.assign(T.uz,{exitQ:'Chiqish uchun «Orqaga»ni yana bosing',theme:'Mavzu',thDark:'Qorong‘i',thLight:'Yorug‘',unm:'Belgilanmagan',undo:'Qaytarish',lv_far:'Umumiy',lv_mid:'Ismlar',lv_close:'Batafsil',swapQ:'Almashtiraymi?',swap:'Almashtirish',swapped:'Almashtirildi',offS:'Dam olish',zin:'Kattaroq',zout:'Kichikroq'});
 const WD={uz:['Yakshanba','Dushanba','Seshanba','Chorshanba','Payshanba','Juma','Shanba'],ru:['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота']};
 const WS={uz:['Ya','Du','Se','Ch','Pa','Ju','Sh'],ru:['Вс','Пн','Вт','Ср','Чт','Пт','Сб']};
 const MO={uz:['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'],ru:['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря']};
@@ -46,8 +46,12 @@ const DATE_RE=/^\d{4}-\d{2}-\d{2}$/;
 let TODAY=key(new Date());
 
 // телефон: 9 цифр → +998…; ссылка для звонка — только цифры
-const normPhone=p=>{const s=String(p||'').trim();let d=digits(s);if(!d)return '';if(d.length===9)d='998'+d;
+const normPhone=p=>{const s=String(p||'').trim();let d=digits(s);if(!d||d==='998')return '';if(d.length===9)d='998'+d;
   if(d.length===12&&d.startsWith('998'))return `+998 ${d.slice(3,5)} ${d.slice(5,8)} ${d.slice(8,10)} ${d.slice(10)}`;return s};
+// ввод номера: «+998 90 123 45 67»; чужие коды (+7 …) не трогаем
+const PH0='+998 ';
+const fmtPh=v=>{const s=String(v||'').trim();let d=digits(s);if(s.startsWith('+')&&!d.startsWith('998'))return s;if(d.startsWith('998'))d=d.slice(3);d=d.slice(0,9);
+  return (PH0+[d.slice(0,2),d.slice(2,5),d.slice(5,7),d.slice(7,9)].filter(Boolean).join(' ')).trim()};
 const telNum=p=>{let d=digits(p);if(d.length===9)d='998'+d;return d.length>=11?'+'+d:d};
 
 const ua=navigator.userAgent;
@@ -59,22 +63,23 @@ const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator
 const fresh=lang=>({v:1,nid:1,clients:[],recs:[],cfg:{lang,start:600,end:1260,step:30,off:[0],bio:false,bioId:null,pinHash:null,pinSalt:null,lastBk:null,since:TODAY,theme:'dark'}});
 let D,cfg;
 const applyTheme=()=>{const l=cfg&&cfg.theme==='light';document.documentElement.dataset.theme=l?'light':'dark';
-  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=l?'#F5F7FB':'#0B1120';try{localStorage.setItem('barber-theme',l?'light':'dark')}catch(e){}};
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=l?'#F5F7FB':'#0B1120';try{localStorage.setItem(LSP+'theme',l?'light':'dark')}catch(e){}};
 const use=d=>{D=d;cfg=d.cfg;applyTheme()};
 const t=k=>T[cfg.lang][k];
 
-const DBN='barber',STORE='kv';let dbh=null,saveT=0,dirty=false,dv=0;
+const DEMO=!!window.BARBER_DEMO,LSP=DEMO?'barber-demo-':'barber-';
+const DBN=DEMO?'barber-demo':'barber',STORE='kv';let dbh=null,saveT=0,dirty=false,dv=0;
 function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function load(){
   try{dbh=await openDB();return await new Promise((res,rej)=>{const q=dbh.transaction(STORE).objectStore(STORE).get('state');q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error)})}
-  catch(e){dbh=null;try{return JSON.parse(localStorage.getItem('barber-state')||'null')}catch(_){return null}}
+  catch(e){dbh=null;try{return JSON.parse(localStorage.getItem(LSP+'state')||'null')}catch(_){return null}}
 }
 function flush(){
   clearTimeout(saveT);if(!dirty)return;dirty=false;
   const snap=JSON.parse(JSON.stringify(D));
   const fail=()=>toast(t('storeErr'));
   if(dbh){try{const tx=dbh.transaction(STORE,'readwrite');tx.objectStore(STORE).put(snap,'state');tx.onerror=tx.onabort=fail}catch(e){fail()}return}
-  try{localStorage.setItem('barber-state',JSON.stringify(snap))}catch(e){fail()}
+  try{localStorage.setItem(LSP+'state',JSON.stringify(snap))}catch(e){fail()}
 }
 function save(){dv++;dirty=true;clearTimeout(saveT);saveT=setTimeout(flush,250)}
 const newId=()=>D.nid++;
@@ -319,7 +324,7 @@ function askSwap(a,b){if(!a||!b)return;S.swap=[a.id,b.id];
 // ---------- окна (записи) ----------
 function sheetNew(d,m){
   S.nd=d;S.nt=m;
-  openSheet(`<h2>${t('newrec')}</h2><p class="sub">${esc(wday(d))}, ${esc(dlong(d))} · <b>${tm(m)}</b></p><label class="srch">${IC.search}<input id="q" placeholder="${t('search')}" autocomplete="off"></label><div class="card list" style="margin-top:10px" id="qres">${qres('')}</div><div class="nf"><h3>${t('newcl')}</h3><input class="in" id="nn" placeholder="${t('name')}" autocomplete="off"><input class="in" id="np" placeholder="+998 90 123 45 67" inputmode="tel" autocomplete="off"><button class="btn pri full" data-act="bookNew">${IC.plus}${t('add')}</button></div>`);
+  openSheet(`<h2>${t('newrec')}</h2><p class="sub">${esc(wday(d))}, ${esc(dlong(d))} · <b>${tm(m)}</b></p><label class="srch">${IC.search}<input id="q" placeholder="${t('search')}" autocomplete="off"></label><div class="card list" style="margin-top:10px" id="qres">${qres('')}</div><div class="nf"><h3>${t('newcl')}</h3><input class="in" id="nn" placeholder="${t('name')}" autocomplete="off"><input class="in" id="np" placeholder="+998 90 123 45 67" value="${PH0}" inputmode="tel" autocomplete="off"><button class="btn pri full" data-act="bookNew">${IC.plus}${t('add')}</button></div>`);
 }
 function qres(q){
   const qq=q.trim().toLowerCase(),qd=digits(q);
@@ -355,7 +360,7 @@ function slotSheet(title,sub,d,r,act){
 }
 function clForm(c){
   const e=!!c;
-  openSheet(`<h2>${e?t('editcl'):t('newcl')}</h2><label class="lb" for="fn">${t('name')}</label><input class="in" id="fn" value="${e?esc(c.name):''}" autocomplete="off"><label class="lb" for="fp">${t('phone')}</label><input class="in" id="fp" inputmode="tel" placeholder="+998 90 123 45 67" value="${e?esc(c.phone):''}" autocomplete="off">${e?'':`<label class="lb" for="fo">${t('note')}</label><textarea class="in ta" id="fo" placeholder="${t('notePh')}"></textarea>`}<div class="acts" id="acts" style="margin-top:16px"><button class="btn pri" data-act="savecl">${t('save')}</button>${e?`<button class="btn red" data-act="delcl">${t('delcl')}</button>`:`<button class="btn" data-act="close">${t('cancel')}</button>`}</div>`);
+  openSheet(`<h2>${e?t('editcl'):t('newcl')}</h2><label class="lb" for="fn">${t('name')}</label><input class="in" id="fn" value="${e?esc(c.name):''}" autocomplete="off"><label class="lb" for="fp">${t('phone')}</label><input class="in" id="fp" inputmode="tel" placeholder="+998 90 123 45 67" value="${e&&c.phone?esc(c.phone):PH0}" autocomplete="off">${e?'':`<label class="lb" for="fo">${t('note')}</label><textarea class="in ta" id="fo" placeholder="${t('notePh')}"></textarea>`}<div class="acts" id="acts" style="margin-top:16px"><button class="btn pri" data-act="savecl">${t('save')}</button>${e?`<button class="btn red" data-act="delcl">${t('delcl')}</button>`:`<button class="btn" data-act="close">${t('cancel')}</button>`}</div>`);
 }
 
 // ---------- клиенты ----------
@@ -607,11 +612,14 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{
   if(!D)return;
   const id=e.target.id,v=e.target.value;
-  if(id==='q'){$('#qres').innerHTML=qres(v);if(/\d/.test(v))$('#np').value=v;else $('#nn').value=v}
+  if(id==='q'){$('#qres').innerHTML=qres(v);if(/\d/.test(v))$('#np').value=fmtPh(v);else $('#nn').value=v}
+  else if((id==='np'||id==='fp')&&/^insert/.test(e.inputType||'')&&e.target.selectionStart===v.length){e.target.value=fmtPh(v)}
   else if(id==='cq'){S.cq=v;$('#clist').innerHTML=clist()}
   else if(id==='amt'){const d=digits(v).slice(0,9);e.target.value=d?fmtN(+d):''}
   else if(id==='note'){const c=cById(S.cid);if(c){c.note=v;save()}}
 });
+document.addEventListener('focusin',e=>{const x=e.target;if((x.id==='np'||x.id==='fp')&&!x.value.trim()){x.value=PH0}
+  if(x.id==='np'||x.id==='fp')setTimeout(()=>{try{const n=x.value.length;x.setSelectionRange(n,n)}catch(_){}},0)});
 document.addEventListener('change',e=>{
   if(!D)return;
   const id=e.target.id,v=e.target.value;
@@ -655,11 +663,28 @@ window.addEventListener('resize',()=>{if(C)C.place()});
   const d=await load();
   const lang=(navigator.language||'').toLowerCase().startsWith('uz')?'uz':'ru';
   if(d&&Array.isArray(d.clients)&&Array.isArray(d.recs)){const f=fresh(lang);d.cfg=Object.assign(f.cfg,d.cfg||{});if(!Number.isInteger(d.nid))d.nid=Math.max(0,...d.clients.map(c=>c.id),...d.recs.map(r=>r.id))+1;use(d)}
-  else{use(fresh(lang));save()}
+  else{const f=fresh(lang);use(DEMO&&window.barberSeed?window.barberSeed(f):f);save()}
   S.pinMode=cfg.pinHash?'unlock':'set';
   render();
   try{S.bioOk=!!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){S.bioOk=false}
   if(S.locked)drawLock();
 })();
+// «Назад» (Android, жест): не выходим из приложения, а идём на шаг назад. Выход — только вторым нажатием на главном экране.
+let backT=0;
+const armBack=()=>{try{history.pushState({bb:1},'')}catch(e){}};
+try{history.replaceState({bb:0},'');armBack()}catch(e){}
+addEventListener('popstate',()=>{
+  if(D){
+    const root=()=>{if(Date.now()-backT<2000){history.back();return true}backT=Date.now();toast(t('exitQ'));return false};
+    if(S.locked&&S.pinMode==='change'){S.locked=false;S.pinMode='unlock';S.pinBuf='';S.pinNew='';drawLock()}
+    else if(S.locked){if(root())return}
+    else if(sheetOpen())closeSheet();
+    else if(S.cid){S.cid=null;render()}
+    else if(S.tab!=='cal'){S.tab='cal';render()}
+    else if(S.view==='day'){S.view='week';render()}
+    else if(root())return;
+  }
+  armBack();
+});
 if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 })();

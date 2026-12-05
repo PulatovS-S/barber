@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Barber Демо</title>
+<meta name="description" content="Журнал записей барбера: клиенты, расписание, заработок">
+<meta name="theme-color" content="#0B1120">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Barber Демо">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Prata&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../app.css">
+<style>.app::after{content:"ДЕМО";position:absolute;top:calc(max(10px,env(safe-area-inset-top)) - 8px);left:50%;translate:-50% 0;font:700 10px/1 var(--f);letter-spacing:.14em;color:var(--wn);background:var(--wnt);padding:3px 8px;border-radius:999px;z-index:45;pointer-events:none}</style>
+<script>try{if(localStorage.getItem('barber-demo-theme')==='light'){document.documentElement.dataset.theme='light';document.querySelector('meta[name="theme-color"]').content='#F5F7FB'}}catch(e){}</script>
+</head>
+<body>
+<div class="app" id="app">
+  <main class="scr" id="scr"></main>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="ov" id="ov"><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
+  <div class="lock on" id="lock"></div>
+  <div class="toast" id="toast" role="status"></div>
+</div>
+<noscript>Включите JavaScript / JavaScript’ni yoqing</noscript>
+<script>window.BARBER_DEMO=1</script>
+<script src="seed.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>
