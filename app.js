@@ -1,7 +1,7 @@
 'use strict';
 // Barber — журнал записей одного барбера. Данные хранятся только на телефоне (IndexedDB).
 (() => {
-const VER = '1.0';
+const VER = '1.1';
 const T = {
 uz:{cal:'Kalendar',cli:'Mijozlar',rep:'Hisobot',set:'Sozlamalar',day:'Kun',week:'Hafta',today:'Bugun',earned:'Ishlandi',served:'Mijozlar',avg:'O‘rtacha chek',left:'qoldi',sum:'so‘m',add:'Yozish',plan:'Kutilmoqda',done:'Bajarildi',noshow:'Kelmadi',dayoff:'Dam olish kuni',newrec:'Yangi yozuv',search:'Ism yoki telefon',newcl:'Yangi mijoz',name:'Ism',phone:'Telefon',note:'Izoh',notePh:'Masalan: yon tomonlar qisqa',save:'Saqlash',cancel:'Bekor qilish',amount:'Summa',move:'Ko‘chirish',del:'O‘chirish',delq:'Yozuv o‘chirilsinmi?',yesdel:'Ha, o‘chirish',back:'Orqaga',toplan:'Kutilmoqdaga qaytarish',call:'Qo‘ng‘iroq',busy:'Bu vaqt band',booked:'Yozildi',moved:'Ko‘chirildi',deleted:'O‘chirildi',savedT:'Saqlandi',visits:'tashrif',hist:'Tashriflar tarixi',month:'Oy',period:'Davr',revenue:'Tushum',vs:'oldingi davrga nisbatan',bydays:'Kunlar bo‘yicha',top:'Eng ko‘p to‘lagan mijozlar',lost:'Uzoq kelmaganlar',lostSub:'45 kundan ortiq kelmagan — qo‘ng‘iroq qilib chaqiring',lang:'Til',hours:'Ish vaqti',daysoff:'Dam olish kunlari',step:'Jadval qadami',min:'daq',pin:'Kirish',chpin:'PIN-kodni o‘zgartirish',bio:'Face ID / barmoq izi',bk:'Zaxira nusxa',exp:'Faylga saqlash',imp:'Fayldan tiklash',lastbk:'Oxirgi nusxa',bkWarn:'Bir haftadan ko‘p bo‘ldi — nusxa oling',lock:'Qulflash',enter:'PIN-kodni kiriting',newpin:'Yangi PIN-kod',again:'PIN-kodni takrorlang',wrong:'Noto‘g‘ri PIN-kod',pinok:'PIN-kod o‘zgartirildi',notfound:'Topilmadi',edit:'Tahrir',editcl:'Mijozni tahrirlash',delcl:'Mijozni o‘chirish',delclq:'Mijoz va uning tarixi o‘chirilsinmi?',needName:'Ismni kiriting',needAmt:'Summani kiriting',freeT:'Bo‘sh vaqtlar',noFree:'Bu kunda bo‘sh vaqt yo‘q',nobody:'Hozircha bo‘sh',noData:'Bu davrda tashrif yo‘q',
 gm:'Xayrli tong',gd:'Xayrli kun',ge:'Xayrli kech',nextCl:'Keyingi mijoz',firstRec:'Birinchi yozuv',noNext:'Kutilayotgan yozuv yo‘q',earnedDay:'kun davomida ishlandi',dayTotal:'Kun yakuni',sched:'Jadval',freeSlot:'Bo‘sh',bookCl:'Mijozni yozish',nearest:'Eng yaqin bo‘sh vaqt bugun',none:'yo‘q',date:'Sana',
@@ -20,12 +20,14 @@ visN:n=>{const a=n%10,b=n%100;return n+' '+(a===1&&b!==11?'визит':a>=2&&a<=
 recsN:n=>{const a=n%10,b=n%100;return n+' '+(a===1&&b!==11?'запись':a>=2&&a<=4&&(b<10||b>=20)?'записи':'записей')},
 waitS:n=>'Попробуйте через '+n+' сек'}
 };
+Object.assign(T.ru,{unm:'Не отмечено',undo:'Отменить',lv_far:'Обзор',lv_mid:'Имена',lv_close:'Детали',swapQ:'Поменять местами?',swap:'Поменять',swapped:'Поменяли местами',offS:'Выходной',zin:'Крупнее',zout:'Мельче'});
+Object.assign(T.uz,{unm:'Belgilanmagan',undo:'Qaytarish',lv_far:'Umumiy',lv_mid:'Ismlar',lv_close:'Batafsil',swapQ:'Almashtiraymi?',swap:'Almashtirish',swapped:'Almashtirildi',offS:'Dam olish',zin:'Kattaroq',zout:'Kichikroq'});
 const WD={uz:['Yakshanba','Dushanba','Seshanba','Chorshanba','Payshanba','Juma','Shanba'],ru:['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота']};
 const WS={uz:['Ya','Du','Se','Ch','Pa','Ju','Sh'],ru:['Вс','Пн','Вт','Ср','Чт','Пт','Сб']};
 const MO={uz:['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'],ru:['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря']};
 const MS={uz:['yan','fev','mar','apr','may','iyn','iyl','avg','sen','okt','noy','dek'],ru:['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек']};
 const ic=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-const IC={l:ic('<path d="M15 5l-7 7 7 7"/>'),r:ic('<path d="M9 5l7 7-7 7"/>'),arr:ic('<path d="M5 12h14M13 6l6 6-6 6"/>'),ok:ic('<path d="M4 12.5l5 5L20 6.5"/>'),plus:ic('<path d="M12 5v14M5 12h14"/>'),ph:ic('<path d="M5 3h4l2 5-3 2a11 11 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/>'),tg:ic('<path d="M21 4L3 11l6 2 2 7 3-4 5 4 2-16zM9 13l9-6"/>'),lock:ic('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),face:ic('<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1M15 9v1M12 9v4h-1M9 16c2 1.5 4 1.5 6 0"/>'),bs:ic('<path d="M21 5H9l-6 7 6 7h12zM18 9l-6 6M12 9l6 6"/>'),search:ic('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'),edit:ic('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>'),cal:ic('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'),users:ic('<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M19 15c2 1 3 3 3 6"/>'),chart:ic('<path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/>'),gear:ic('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'),sc:ic('<circle cx="6.5" cy="17.5" r="2.8"/><circle cx="17.5" cy="17.5" r="2.8"/><path d="M8.3 15.4L18.5 4M15.7 15.4L5.5 4"/>'),warn:ic('<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>')};
+const IC={l:ic('<path d="M15 5l-7 7 7 7"/>'),r:ic('<path d="M9 5l7 7-7 7"/>'),arr:ic('<path d="M5 12h14M13 6l6 6-6 6"/>'),ok:ic('<path d="M4 12.5l5 5L20 6.5"/>'),x:ic('<path d="M6 6l12 12M18 6L6 18"/>'),plus:ic('<path d="M12 5v14M5 12h14"/>'),ph:ic('<path d="M5 3h4l2 5-3 2a11 11 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/>'),tg:ic('<path d="M21 4L3 11l6 2 2 7 3-4 5 4 2-16zM9 13l9-6"/>'),lock:ic('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),face:ic('<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1M15 9v1M12 9v4h-1M9 16c2 1.5 4 1.5 6 0"/>'),bs:ic('<path d="M21 5H9l-6 7 6 7h12zM18 9l-6 6M12 9l6 6"/>'),search:ic('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'),edit:ic('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>'),cal:ic('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'),users:ic('<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M19 15c2 1 3 3 3 6"/>'),chart:ic('<path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/>'),gear:ic('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'),sc:ic('<circle cx="6.5" cy="17.5" r="2.8"/><circle cx="17.5" cy="17.5" r="2.8"/><path d="M8.3 15.4L18.5 4M15.7 15.4L5.5 4"/>'),warn:ic('<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>')};
 const SCIS='<svg class="scis" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" aria-hidden="true"><circle cx="30" cy="94" r="14"/><circle cx="90" cy="94" r="14"/><path d="M38 82L100 12M82 82L20 12"/><circle cx="60" cy="57" r="3" fill="currentColor"/></svg>';
 
 // ---------- утилиты ----------
@@ -75,7 +77,7 @@ function flush(){
 function save(){dv++;dirty=true;clearTimeout(saveT);saveT=setTimeout(flush,250)}
 const newId=()=>D.nid++;
 
-let S={tab:'cal',view:'day',date:TODAY,cid:null,cq:'',rp:'week',from:add(TODAY,-29),to:TODAY,sel:null,locked:true,pinMode:'unlock',pinBuf:'',pinNew:'',hid:0,fails:0,waitUntil:0,bioOk:false,instHide:false};
+let S={tab:'cal',view:'week',date:TODAY,cid:null,cq:'',rp:'week',from:add(TODAY,-29),to:TODAY,sel:null,locked:true,pinMode:'unlock',pinBuf:'',pinNew:'',hid:0,fails:0,waitUntil:0,bioOk:false,instHide:false};
 
 const cById=id=>D.clients.find(c=>c.id===id);
 const dayRecs=k=>D.recs.filter(r=>r.date===k);
@@ -102,7 +104,9 @@ const monday=k=>add(k,-((parse(k).getDay()+6)%7));
 const bkDays=()=>diff(cfg.lastBk||cfg.since||TODAY,TODAY);
 const needBk=()=>D.recs.length>0&&bkDays()>=7;
 
-function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200)}
+function toast(m,undo){const e=$('#toast');S.undo=undo||null;e.innerHTML=`<span>${esc(m)}</span>${undo?`<button data-act="undo">${t('undo')}</button>`:''}`;e.classList.add('on');e.classList.toggle('act',!!undo);clearTimeout(toast.h);toast.h=setTimeout(()=>{e.classList.remove('on','act');S.undo=null},undo?4500:2200)}
+const snapR=()=>JSON.stringify(D.recs);
+const undoTo=s=>()=>{D.recs=JSON.parse(s);save();render()};
 function openSheet(h){$('#sh').innerHTML=h;$('#ov').classList.add('open');$('#sh').scrollTop=0}
 function closeSheet(){$('#ov').classList.remove('open')}
 const sheetOpen=()=>$('#ov').classList.contains('open');
@@ -118,12 +122,12 @@ function instCard(){
 // ---------- календарь ----------
 function cal(){
   const k=S.date,day=S.view==='day',h=new Date().getHours();
-  const top=`<div class="top"><div class="greet"><span class="logo">${IC.sc}</span><div class="gtx"><small>${h<12?t('gm'):h<18?t('gd'):t('ge')}</small><b>${esc(day?wday(k)+', '+dlong(k):dshort(monday(k))+' – '+dshort(add(monday(k),6)))}</b></div><button class="rb" data-act="lock" aria-label="${t('lock')}">${IC.lock}</button></div>
+  const top=`<div class="top"><div class="greet"><span class="logo">${IC.sc}</span><div class="gtx"><small>${h<12?t('gm'):h<18?t('gd'):t('ge')}</small><b>${esc(day?wday(k)+', '+dlong(k):dshort(k)+' – '+dshort(add(k,6)))}</b></div><button class="rb" data-act="lock" aria-label="${t('lock')}">${IC.lock}</button></div>
   <div class="dnav"><button class="rb" data-act="prev" aria-label="←">${IC.l}</button><div class="seg"><button data-act="view" data-v="day" class="${day?'on':''}">${t('day')}</button><button data-act="view" data-v="week" class="${day?'':'on'}">${t('week')}</button></div><button class="rb" data-act="next" aria-label="→">${IC.r}</button></div>
-  ${needBk()?`<button class="bkbar" data-act="gobk">${IC.warn}<span>${t('bkBar')}</span></button>`:''}${day?hero(k):''}</div>`;
-  const tb=(day?k!==TODAY:monday(k)!==monday(TODAY))?`<button class="lnk" data-act="today">${t('today')}</button>`:'';
+  ${needBk()?`<button class="bkbar" data-act="gobk">${IC.warn}<span>${t('bkBar')}</span></button>`:''}${day?hero(k):lvRow()}</div>`;
+  const tb=k!==TODAY?`<button class="lnk" data-act="today">${t('today')}</button>`:'';
   const inst=S.instHide?'':instCard();
-  if(!day)return top+inst+`<div class="sect"><div class="sth"><h3>${t('week')}</h3>${tb}</div><div class="card">${weekGrid(k)}</div></div>`;
+  if(!day)return top+weekShell();
   return top+inst+stats(k)+`<div class="sect"><div class="sth"><h3>${t('sched')}</h3>${tb}</div>${dayList(k)}</div>`;
 }
 function hero(k){
@@ -146,16 +150,166 @@ function dayList(k){
 }
 function recCard(r){
   const c=cById(r.cid);
-  return `<button class="rec st-${r.st}" data-act="rec" data-id="${r.id}">${av(c)}<span class="tx"><b>${esc(c.name)}</b><small>${esc(c.phone)}</small></span><span class="pill p-${r.st}">${r.st==='done'?IC.ok+fmtN(r.amt):t(r.st)}</span></button>`;
+  return `<button class="rec st-${r.st}" data-act="rec" data-id="${r.id}">${av(c)}<span class="tx"><b>${esc(c.name)}</b><small>${esc(c.phone)}</small></span><span class="pill p-${stOf(r)}">${r.st==='done'?IC.ok+fmtN(r.amt):t(stOf(r))}</span></button>`;
 }
-function weekGrid(k){
-  const m0=monday(k),m6=add(m0,6),days=[...Array(7)].map((_,i)=>add(m0,i)),wr=D.recs.filter(r=>r.date>=m0&&r.date<=m6);
-  let h='<div class="wk"><div class="wh"></div>'+days.map(d=>{const c=wr.filter(r=>r.date===d).length;return `<button class="wh${d===TODAY?' td':''}" data-act="gday" data-d="${d}">${WS[cfg.lang][parse(d).getDay()]}<b>${parse(d).getDate()}</b><span>${c||'·'}</span></button>`}).join('');
-  grid().forEach(m=>{h+=`<div class="wt">${m%60?'':tm(m)}</div>`+days.map(d=>{
-    const r=wr.find(x=>x.date===d&&x.time>=m&&x.time<m+cfg.step),off=cfg.off.includes(parse(d).getDay());
-    return `<button class="wc${off?' off':''}" data-act="${r?'rec':'wnew'}" data-id="${r?r.id:''}" data-d="${d}" data-t="${m}" aria-label="${d} ${tm(m)}">${r?`<i class="st-${r.st}">${esc(ini(cById(r.cid).name))}</i>`:''}</button>`}).join('')});
-  return h+'</div>';
+// ---------- полотно недели: фокус-день, умный масштаб, магнитный перенос ----------
+const PT=10,LVH={far:44,mid:96,close:150},HMIN=40,HMAX=220;
+const WV={H:LVH.close,F:null,st:null};
+let C=null,LOCK=false,TRK=0;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const eo=k=>1-Math.pow(1-k,3),eback=k=>1+2.2*Math.pow(k-1,3)+1.2*Math.pow(k-1,2);
+function tween(ms,cb,ease=eo,alive=()=>true){return new Promise(res=>{if(RM||ms<=0){cb(1);return res()}const t0=performance.now();const f=n=>{if(!alive())return res();const k=Math.min(1,(n-t0)/ms);cb(ease(k));k<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)})}
+const vib=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
+const offDay=k=>cfg.off.includes(parse(k).getDay());
+const stOf=r=>r.st==='plan'&&(r.date<TODAY||(r.date===TODAY&&r.time+cfg.step<=nowMin()))?'unm':r.st;
+const movable=r=>r&&r.st==='plan';
+const future=(d,m)=>d>TODAY||(d===TODAY&&m>=nowMin());
+const at=(d,m,ex)=>D.recs.find(r=>r.date===d&&r.time===m&&r.id!==ex);
+const slotOk=(d,m,ex)=>!offDay(d)&&future(d,m)&&!at(d,m,ex);
+const first=n=>String(n).trim().split(/\s+/)[0]||'?';
+const shortN=n=>{const p=String(n).trim().split(/\s+/);return p[0]+(p[1]?' '+p[1][0]+'.':'')};
+const tkey=r=>r.date+String(r.time).padStart(4,'0');
+const lastAmt=cid=>{let b=null;D.recs.forEach(r=>{if(r.cid===cid&&r.st==='done'&&r.amt&&(!b||tkey(r)>tkey(b)))b=r});return b?b.amt:0};
+const dayName=k=>k===TODAY?t('today'):wday(k);
+const lvOf=H=>H<62?'far':H<130?'mid':'close';
+const SI={
+ done:'<svg class="si" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="#0B1120" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ noshow:'<svg class="si" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m8.5 8.5 7 7m0-7-7 7" fill="none" stroke="#0B1120" stroke-width="2.3" stroke-linecap="round"/></svg>',
+ plan:'<svg class="si" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+ unm:'<svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 22 20H2z" fill="currentColor"/><path d="M12 9.5v4.5" stroke="#0B1120" stroke-width="2.3" stroke-linecap="round"/><circle cx="12" cy="17" r="1.3" fill="#0B1120"/></svg>'};
+
+// жест одним пальцем: тап, удержание, перетаскивание
+function track(e,h){
+  const x0=e.clientX,y0=e.clientY,t0=performance.now(),id=e.pointerId;let mode=null,lx=x0,lt=t0,vx=0,pinned=false;TRK++;
+  const ht=h.hold?setTimeout(()=>{if(!mode&&!(C&&C.pin)){mode='hold';LOCK=true;h.holdStart&&h.holdStart(x0,y0)}},h.hold):0;
+  const mv=ev=>{if(ev.pointerId!==id)return;if(C&&C.pin){pinned=true;clearTimeout(ht);return}
+    const dx=ev.clientX-x0,dy=ev.clientY-y0,now=performance.now(),dt=Math.max(1,now-lt);vx=vx*.4+.6*(ev.clientX-lx)/dt;lx=ev.clientX;lt=now;
+    if(!mode){if(Math.hypot(dx,dy)<8)return;clearTimeout(ht);const hz=Math.abs(dx)>Math.abs(dy);
+      if((h.axis==='x'&&!hz)||!h.move){mode='none';return}mode='drag';LOCK=true}
+    if(mode==='drag')h.move(dx,dy,ev);else if(mode==='hold')h.holdMove&&h.holdMove(ev.clientX,ev.clientY,dx,dy)};
+  const up=ev=>{if(ev.pointerId!==id)return;clearTimeout(ht);removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);LOCK=false;TRK=Math.max(0,TRK-1);
+    const dx=ev.clientX-x0,cancel=ev.type==='pointercancel'||pinned;if(performance.now()-lt>90)vx=0;
+    if(!mode){if(!cancel&&performance.now()-t0<600)h.tap&&h.tap(ev)}
+    else if(mode==='drag')h.end&&h.end(cancel?0:dx,0,cancel?0:vx);
+    else if(mode==='hold')h.holdEnd&&h.holdEnd(cancel)};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);
 }
+
+function lvRow(){
+  const lv=lvOf(WV.H),tb=S.date!==TODAY?`<button class="lnk" data-act="today">${t('today')}</button>`:'';
+  return `<div class="lvrow"><div class="seg" id="lvseg">${['far','mid','close'].map(k=>`<button data-act="lv" data-v="${k}" class="${lv===k?'on':''}">${t('lv_'+k)}</button>`).join('')}</div>${tb}</div>`;
+}
+function lvSeg(){const lv=lvOf(WV.H);document.querySelectorAll('#lvseg button').forEach(b=>b.classList.toggle('on',b.dataset.v===lv))}
+const weekShell=()=>`<div class="wk" id="wk"><div class="wsc" id="wsc"><div class="wcv" id="wcv"><div class="whd" id="whd"></div><div class="wbody" id="wbody"></div></div></div><div class="wz"><button data-act="wout" aria-label="${t('zout')}">−</button><button data-act="win" aria-label="${t('zin')}">+</button></div></div>`;
+
+function whead(d,i,w,lv){
+  const l=dayRecs(d).filter(r=>r.st!=='noshow'),off=offDay(d),n=l.length,pct=Math.min(100,Math.round(n/Math.max(1,grid().length)*100)),s=sumA(l),dd=parse(d),wide=w>120;
+  const cls=`wh${d===TODAY?' td':''}${off?' off':''}${wide?' wide':''}${d===WV.F&&lv==='close'?' fo':''}`,al=`aria-label="${esc(wday(d)+', '+dlong(d))}"`;
+  const ld=`<span class="ld"><i style="width:${pct}%"></i></span>`;
+  if(w<34)return `<button class="${cls}" data-i="${i}" ${al}><span class="wd">${WS[cfg.lang][dd.getDay()]}</span><b class="sm">${dd.getDate()}</b>${off?'':ld}</button>`;
+  if(wide)return `<button class="${cls}" data-i="${i}" ${al}><b>${esc(dayName(d))}, ${dd.getDate()}</b>${off?`<span class="cn">${t('dayoff')}</span>`:`${ld}<span class="cn">${n?esc(t('recsN')(n))+(s?' · '+fmtN(s)+' '+t('sum'):''):t('freeSlot')}</span>`}</button>`;
+  return `<button class="${cls}" data-i="${i}" ${al}><span class="wd">${WS[cfg.lang][dd.getDay()]}</span><b>${dd.getDate()}</b>${off?'<span class="cn">—</span>':`${ld}<span class="cn">${n||'·'}</span>`}</button>`;
+}
+function wblock(r,w,f,lv){
+  const s=stOf(r),c=cById(r.cid)||{name:'?',phone:''},bh=cfg.step/60*WV.H-3;
+  if(lv==='far'||bh<20)return '';
+  if(f){const q=r.date===TODAY&&(s==='plan'||s==='unm'),sub=s==='done'?fmtN(r.amt)+' '+t('sum'):t(s);
+    return `<div class="bg"><span class="bn2">${esc(q?shortN(c.name):c.name)}</span><span class="bs c-${s}">${SI[s]}${esc(sub)}</span>${bh>=64&&c.phone?`<span class="bp">${esc(c.phone)}</span>`:''}</div>${q?`<span class="ba"><button class="no" data-act="qno" data-id="${r.id}" aria-label="${t('noshow')}">${IC.x}</button><button class="ok" data-act="qdone" data-id="${r.id}" aria-label="${t('done')}">${IC.ok}</button></span>`:`<span class="bt">${tm(r.time)}</span>`}`}
+  if(lv==='close')return '';
+  const nm=esc(first(c.name)),ic=`<span class="bi c-${s}">${SI[s]}</span>`;
+  if(w<80)return `<span class="bn">${nm}</span>${bh>=34?`<small>${ic}${w>=62?tm(r.time):''}</small>`:''}`;
+  return `<span class="bn">${ic}${nm}</span>${bh>=50?`<small>${tm(r.time)}</small>`:''}`;
+}
+
+function mountWeek(){
+  const sc=$('#wsc'),cv=$('#wcv'),hd=$('#whd'),bd=$('#wbody'),wk=$('#wk');if(!sc)return;
+  const days=[...Array(7)].map((_,i)=>add(S.date,i));
+  if(!days.includes(WV.F))WV.F=days.find(d=>d>=TODAY&&!offDay(d))||days.find(d=>!offDay(d))||days[0];
+  const me={days,sc,pin:false,hh:''};C=me;
+  const alive=()=>C===me;
+  me.avail=()=>Math.max(200,sc.clientWidth-40);
+  me.target=()=>{const k=clamp((WV.H-96)/44,0,1);return days.map(d=>d===WV.F?1+9*k:1)};
+  me.wts=me.target();
+  me.widths=()=>{const s=me.wts.reduce((a,b)=>a+b,0),a=me.avail();return me.wts.map(w=>a*w/s)};
+  me.colX=i=>40+me.W.slice(0,i).reduce((a,b)=>a+b,0);
+  me.rect=(i,m)=>({l:me.colX(i)+2,w:me.W[i]-4,t:PT+(m-cfg.start)/60*WV.H+1,h:cfg.step/60*WV.H-3});
+  me.hdH=()=>hd.offsetHeight;
+  me.cell=(x,y)=>{const r=bd.getBoundingClientRect(),lx=x-r.left;if(lx<40)return null;let i=0,acc=40;for(;i<7;i++){if(lx<acc+me.W[i])break;acc+=me.W[i]}if(i>6)return null;
+    const m=cfg.start+Math.floor((y-r.top-PT)/WV.H*60/cfg.step)*cfg.step;if(m<cfg.start||m>=cfg.end)return null;return{i,d:days[i],m}};
+  me.render=()=>{const lv=me.lv=lvOf(WV.H);me.W=me.widths();wk.className='wk lv-'+lv;
+    const hrs=[];for(let h=Math.ceil(cfg.start/60);h<=Math.floor(cfg.end/60);h++)hrs.push(h);
+    let b=`<div class="wlc">${hrs.map(h=>`<span class="wlb" data-h="${h}">${pad(h)}:00</span>`).join('')}</div>`;
+    b+=days.map((d,i)=>{const off=offDay(d),f=d===WV.F&&lv==='close';
+      return `<div class="wcol${d===TODAY?' td':''}${off?' off':''}" data-i="${i}">${off&&!f&&lv!=='close'?`<span class="offl">${t('offS')}</span>`:''}${f&&off&&!dayRecs(d).length?`<div class="offbig">${t('dayoff')}</div>`:''}${dayRecs(d).sort((a,b)=>a.time-b.time).map(r=>`<div class="wb ${stOf(r)}${f?' f':lv==='close'?' thin':''}" data-id="${r.id}" data-m="${r.time}">${wblock(r,me.W[i],f,lv)}</div>`).join('')}</div>`}).join('');
+    b+=`<div class="wnow"><i></i></div><div class="wsnap" id="wsnap"><span>⇄ ${t('swap')}</span></div>`;
+    bd.innerHTML=b;me.hh='';me.place()};
+  me.place=()=>{const W=me.W=me.widths(),H=WV.H,tpl='40px '+W.map(w=>w.toFixed(2)+'px').join(' ');
+    const hh='<span class="wcn"></span>'+days.map((d,i)=>whead(d,i,W[i],me.lv)).join('');if(hh!==me.hh){hd.innerHTML=hh;me.hh=hh}
+    hd.style.gridTemplateColumns=tpl;bd.style.gridTemplateColumns=tpl;cv.style.setProperty('--H',H+'px');
+    bd.style.height=(PT+(cfg.end-cfg.start)/60*H+14)+'px';
+    bd.querySelectorAll('.wlb').forEach(l=>l.style.top=(PT+(l.dataset.h*60-cfg.start)/60*H)+'px');
+    bd.querySelectorAll('[data-m]').forEach(x=>{const m=+x.dataset.m;x.style.top=(PT+(m-cfg.start)/60*H+1)+'px';x.style.height=(cfg.step/60*H-3)+'px'});
+    const nw=bd.querySelector('.wnow'),ti=days.indexOf(TODAY),nm=nowMin();
+    if(ti<0||nm<cfg.start||nm>cfg.end)nw.style.display='none';
+    else{nw.style.display='';nw.style.top=(PT+(nm-cfg.start)/60*H)+'px';nw.firstChild.style.left=(me.colX(ti)-40)+'px';nw.firstChild.style.width=W[ti]+'px'}};
+  // масштаб
+  me.pinch0=(d,cx,cy,keepF)=>{const r=sc.getBoundingClientRect();me.pd=d;me.pH=WV.H;me.fy=cy-r.top;me.fmy=(sc.scrollTop+me.fy-me.hdH()-PT)/WV.H;
+    if(!keepF&&lvOf(WV.H)!=='close'){const c=me.cell(cx,cy);if(c)WV.F=c.d}};
+  me.setH=h=>{WV.H=clamp(h,HMIN,HMAX);me.wts=me.target();lvOf(WV.H)!==me.lv?me.render():me.place();sc.scrollTop=me.fmy*WV.H+me.hdH()+PT-me.fy;lvSeg()};
+  me.zoomTo=(h1,ms=380)=>{const r=sc.getBoundingClientRect();me.pinch0(100,r.left+r.width/2,r.top+sc.clientHeight/2,true);const h0=WV.H;return tween(ms,k=>me.setH(h0+(h1-h0)*k),eo,alive)};
+  me.focus=i=>{const d=days[i];if(d===WV.F&&me.lv==='close')return;const from=me.wts.slice();WV.F=d;me.render();const id=me.fid=(me.fid||0)+1;
+    return tween(460,k=>{const to=me.target();me.wts=from.map((w,j)=>w+(to[j]-w)*k);me.place()},eback,()=>alive()&&id===me.fid)};
+  me.step=dir=>{let i=days.indexOf(WV.F);do{i+=dir}while(i>=0&&i<7&&offDay(days[i]));if(i>=0&&i<7){me.focus(i);return}
+    S.date=add(S.date,7*dir);const nds=[...Array(7)].map((_,j)=>add(S.date,j));WV.F=(dir>0?nds:nds.slice().reverse()).find(d=>!offDay(d))||nds[0];render()};
+  const swipe=dir=>{if(me.lv==='close')me.step(dir);else{S.date=add(S.date,7*dir);if(WV.F)WV.F=add(WV.F,7*dir);render()}};
+  // магниты: свободные окна всей недели
+  const mags=(on,ex)=>{bd.querySelectorAll('.mag').forEach(x=>x.remove());if(!on)return;let n=0;
+    bd.querySelectorAll('.wcol').forEach(col=>{const i=+col.dataset.i,d=days[i];grid().forEach(m=>{if(slotOk(d,m,ex)&&!at(d,m)){const x=document.createElement('i');x.className='mag';x.dataset.m=m;x.style.setProperty('--d',(i*40+(n++%6)*12)+'ms');col.append(x)}})});me.place()};
+  const magHold=(bk,id)=>{const r=D.recs.find(x=>x.id===id),snap=bd.querySelector('#wsnap');let skip=false,lx=0,ly=0,dx0=0,dy0=0,s0=0,raf=0,tgt=null,lastK='';
+    const upd=()=>{bk.style.transform=`translate(${dx0}px,${dy0+sc.scrollTop-s0}px) scale(1.06)`;const c=me.cell(lx,ly);let k=null;
+      if(c&&!(c.d===r.date&&c.m===r.time)){const o2=at(c.d,c.m,id);if(!o2&&slotOk(c.d,c.m,id))k='free';else if(o2&&movable(o2)&&future(c.d,c.m))k='swap'}
+      tgt=k?Object.assign(c,{k}):null;const kk=k?c.i+':'+c.m+k:'';if(kk===lastK)return;lastK=kk;
+      if(!k){snap.style.display='none';return}const R=me.rect(c.i,c.m);Object.assign(snap.style,{display:'block',left:R.l+'px',top:R.t+'px',width:R.w+'px',height:R.h+'px'});snap.classList.toggle('swap',k==='swap');
+      if(!RM&&snap.animate)snap.animate([{scale:1.14},{scale:1}],{duration:180,easing:'cubic-bezier(.2,1.4,.4,1)'});vib()};
+    const loop=()=>{const R=sc.getBoundingClientRect();let v=0;if(ly>R.bottom-56)v=Math.min(12,(ly-R.bottom+56)/4+2);else if(ly<R.top+me.hdH()+36)v=-Math.min(12,(R.top+me.hdH()+36-ly)/4+2);if(v){sc.scrollTop+=v;upd()}raf=requestAnimationFrame(loop)};
+    return{holdStart:(x,y)=>{if(me.pin||!movable(r)||me.W[days.indexOf(r.date)]<26){skip=true;return}lx=x;ly=y;s0=sc.scrollTop;bk.classList.add('lift');wk.classList.add('mv');mags(true,id);vib();raf=requestAnimationFrame(loop)},
+      holdMove:(x,y,dx,dy)=>{if(skip)return;lx=x;ly=y;dx0=dx;dy0=dy;upd()},
+      holdEnd:cancel=>{if(skip)return;cancelAnimationFrame(raf);wk.classList.remove('mv');mags(false);snap.style.display='none';bk.classList.remove('lift');
+        if(!cancel&&tgt&&tgt.k==='free'){bk.style.transform='';moveRec(r,tgt.d,tgt.m);return}
+        bk.classList.add('back');bk.style.transform='';setTimeout(()=>bk.classList.remove('back'),320);
+        if(!cancel&&tgt&&tgt.k==='swap')askSwap(r,at(tgt.d,tgt.m,id))}}};
+  me.tapEmpty=ev=>{const c=me.cell(ev.clientX,ev.clientY);if(!c)return;
+    if(me.lv==='far'){WV.F=c.d;me.zoomTo(LVH.close);return}
+    if(me.lv==='close'&&c.d!==WV.F){me.focus(c.i);return}
+    if(!at(c.d,c.m))sheetNew(c.d,c.m)};
+  me.tapBlock=id=>{const r=D.recs.find(x=>x.id===id);if(!r)return;
+    if(me.lv==='far'){WV.F=r.date;me.zoomTo(LVH.close);return}
+    if(me.lv==='close'&&r.date!==WV.F){me.focus(days.indexOf(r.date));return}
+    sheetRec(id)};
+  bd.addEventListener('pointerdown',e=>{if(me.pin||e.button>0||e.target.closest('button'))return;
+    const bk=e.target.closest('.wb'),base={axis:'x',move:dx=>{bd.style.transform=`translateX(${dx*.25}px)`},
+      end:(dx,dy,vx)=>{bd.style.transition='transform .25s';bd.style.transform='';setTimeout(()=>{bd.style.transition=''},260);if(Math.abs(dx)>50||(Math.abs(dx)>20&&Math.abs(vx)>.5))swipe(dx<0?1:-1)}};
+    if(!bk){track(e,Object.assign(base,{tap:ev=>me.tapEmpty(ev)}));return}
+    const id=+bk.dataset.id;track(e,Object.assign(base,{hold:380,tap:()=>me.tapBlock(id)},magHold(bk,id)))});
+  hd.addEventListener('click',e=>{const h=e.target.closest('.wh');if(!h)return;const i=+h.dataset.i;
+    if(me.lv!=='close'){WV.F=days[i];me.zoomTo(LVH.close)}else me.focus(i)});
+  sc.addEventListener('touchstart',e=>{if(e.touches.length===2){e.preventDefault();me.pin=true;LOCK=true;const[a,b]=e.touches;me.pinch0(Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2)}},{passive:false});
+  sc.addEventListener('touchmove',e=>{if(me.pin&&e.touches.length===2){e.preventDefault();const[a,b]=e.touches;me.setH(me.pH*Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/me.pd)}},{passive:false});
+  sc.addEventListener('touchend',e=>{if(e.touches.length<2&&me.pin){me.pin=false;LOCK=false}});
+  sc.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();me.pinch0(100,e.clientX,e.clientY);me.setH(WV.H*Math.exp(-e.deltaY/100))},{passive:false});
+  sc.addEventListener('contextmenu',e=>e.preventDefault());
+  sc.addEventListener('scroll',()=>{WV.st=sc.scrollTop},{passive:true});
+  me.render();
+  if(WV.st==null){const l=days.includes(TODAY)?nowMin():(D.recs.filter(r=>days.includes(r.date)).map(r=>r.time).sort((a,b)=>a-b)[0]??cfg.start);
+    sc.scrollTop=Math.max(0,PT+(l-cfg.start)/60*WV.H-(sc.clientHeight-me.hdH())*.3)}
+  else sc.scrollTop=WV.st;
+  if(S.fx){const f=S.fx;S.fx=null;const el=bd.querySelector(`.wb[data-id="${f.id}"]`);if(el)requestAnimationFrame(()=>el.classList.add('fx-'+f.k))}
+}
+function moveRec(r,d,m){const prev=snapR();r.date=d;r.time=m;save();S.fx={id:r.id,k:'move'};render();toast(`${t('moved')}: ${dayName(d)}, ${tm(m)}`,undoTo(prev))}
+function askSwap(a,b){if(!a||!b)return;S.swap=[a.id,b.id];
+  const row=(x,y)=>{const c=cById(x.cid);return `<div class="cl">${av(c)}<span class="tx"><span class="nm">${esc(c.name)}</span><small>${esc(dayName(x.date))}, ${tm(x.time)} → ${esc(dayName(y.date))}, ${tm(y.time)}</small></span></div>`};
+  openSheet(`<h2>${t('swapQ')}</h2><div class="card list" style="margin-top:12px">${row(a,b)}${row(b,a)}</div><div class="acts"><button class="btn pri" data-act="swapyes">${t('swap')}</button><button class="btn" data-act="close">${t('cancel')}</button></div>`)}
 
 // ---------- окна (записи) ----------
 function sheetNew(d,m){
@@ -171,7 +325,7 @@ function qres(q){
 function book(cid){
   if(D.recs.some(r=>r.date===S.nd&&r.time===S.nt)){toast(t('busy'));return}
   D.recs.push({id:newId(),cid,date:S.nd,time:S.nt,st:'plan',amt:0});save();
-  closeSheet();S.date=S.nd;S.tab='cal';S.view='day';S.cid=null;render();toast(t('booked'));
+  closeSheet();if(S.tab!=='cal')S.view='week';S.date=S.nd;WV.F=S.nd;S.tab='cal';S.cid=null;render();toast(t('booked'));
 }
 function contact(c){
   if(!digits(c.phone))return '';
@@ -180,7 +334,7 @@ function contact(c){
 }
 function sheetRec(id){
   const r=D.recs.find(x=>x.id===id);if(!r)return;const c=cById(r.cid);S.rid=id;
-  let h=`<button class="rn" data-act="client" data-id="${c.id}">${av(c)}<span><b>${esc(c.name)}</b><small>${esc(c.phone)}</small></span>${IC.r}</button><p class="sub">${esc(wday(r.date))}, ${esc(dlong(r.date))} · <b>${tm(r.time)}</b> &nbsp;<span class="pill p-${r.st}">${t(r.st)}</span></p>${contact(c)}`;
+  let h=`<button class="rn" data-act="client" data-id="${c.id}">${av(c)}<span><b>${esc(c.name)}</b><small>${esc(c.phone)}</small></span>${IC.r}</button><p class="sub">${esc(wday(r.date))}, ${esc(dlong(r.date))} · <b>${tm(r.time)}</b> &nbsp;<span class="pill p-${stOf(r)}">${t(stOf(r))}</span></p>${contact(c)}`;
   if(r.st!=='noshow')h+=`<label class="lb" for="amt">${t('amount')}</label><div class="amt"><input class="in" id="amt" inputmode="numeric" placeholder="0" autocomplete="off" value="${r.amt?fmtN(r.amt):''}"><span>${t('sum')}</span></div><button class="btn pri full" data-act="done">${IC.ok}${r.st==='done'?t('save'):t('done')}</button>`;
   h+=`<div class="acts" id="acts">${r.st==='plan'?`<button class="btn" data-act="noshow">${t('noshow')}</button><button class="btn" data-act="move">${t('move')}</button>`:`<button class="btn" data-act="toplan">${t('toplan')}</button>`}<button class="btn red" data-act="del">${t('del')}</button></div>`;
   openSheet(h);
@@ -212,7 +366,7 @@ function clist(){
 }
 function card(id){
   const c=cById(id),f=info(c),y=parse(TODAY).getFullYear(),nf=nearestFree(),has=!!digits(c.phone),n=telNum(c.phone);
-  const hist=D.recs.filter(r=>r.cid===id).sort((a,b)=>(b.date+pad(b.time)).localeCompare(a.date+pad(a.time))).slice(0,20);
+  const hist=D.recs.filter(r=>r.cid===id).sort((a,b)=>tkey(b).localeCompare(tkey(a))).slice(0,20);
   return `<div class="cp-top"><div class="hrow"><button class="rb" data-act="clback" aria-label="${t('back')}">${IC.l}</button><button class="rb" data-act="editcl" aria-label="${t('edit')}">${IC.edit}</button></div>${av(c,'xl')}</div>
   <div class="cp-body"><h1>${esc(c.name)}</h1><p class="ph">${esc(c.phone)||'&nbsp;'}</p><div class="meta"><span>${esc(t('visN')(f.vis))}</span><span>${fmtN(f.sum)} ${t('sum')}</span>${f.last?`<span>${esc(t('ago')(diff(f.last,TODAY)))}</span>`:''}</div>
   <div class="icons">${has?`<a class="ico" href="tel:${n}"><span>${IC.ph}</span>${t('call')}</a><a class="ico" href="https://t.me/${n.startsWith('+')?n:'+'+n}" target="_blank" rel="noopener"><span>${IC.tg}</span>Telegram</a>`:''}<button class="ico" data-act="bookcl"><span>${IC.cal}</span>${t('add')}</button><button class="ico" data-act="editcl"><span>${IC.edit}</span>${t('edit')}</button></div>
@@ -359,10 +513,11 @@ let lastV='';
 function render(){
   document.documentElement.lang=cfg.lang;
   const scr=$('#scr'),v=S.tab+S.view+S.date+S.cid+S.rp,top=scr.scrollTop;
+  const wkm=S.tab==='cal'&&S.view==='week';scr.classList.toggle('wkm',wkm);if(!wkm){C=null;S.fx=null}
   scr.innerHTML=S.tab==='cal'?cal():S.tab==='clients'?cli():S.tab==='rep'?rep():sett();
   if(v===lastV)scr.scrollTop=top;
   else{scr.scrollTop=0;const n=scr.querySelector('.row.now');if(n)scr.scrollTop=Math.max(0,n.getBoundingClientRect().top-scr.getBoundingClientRect().top-scr.clientHeight/3)}
-  lastV=v;
+  lastV=v;if(wkm)mountWeek();
   $('#tabs').innerHTML=[['cal',IC.cal,'cal'],['clients',IC.users,'cli'],['rep',IC.chart,'rep'],['set',IC.gear,'set']].map(([id,i,l])=>`<button class="tab${S.tab===id?' on':''}" data-act="tab" data-tab="${id}" aria-label="${t(l)}">${i}<span>${t(l)}</span></button>`).join('');
   drawLock();
 }
@@ -376,8 +531,8 @@ document.addEventListener('click',e=>{
   if(S.locked&&!['k','bs','bioun','pincancel','forgot','wipeyes','wipeback','lang'].includes(a))return;
   switch(a){
     case 'tab':S.tab=b.dataset.tab;S.cid=null;render();break;
-    case 'prev':case 'next':S.date=add(S.date,(a==='prev'?-1:1)*(S.view==='day'?1:7));render();break;
-    case 'today':S.date=TODAY;render();break;
+    case 'prev':case 'next':{const n=(a==='prev'?-1:1)*(S.view==='day'?1:7);S.date=add(S.date,n);if(WV.F)WV.F=add(WV.F,n);render();break}
+    case 'today':S.date=TODAY;WV.F=TODAY;render();break;
     case 'view':S.view=b.dataset.v;render();break;
     case 'gday':S.date=b.dataset.d;S.view='day';render();break;
     case 'gobk':S.tab='set';S.cid=null;render();const bk=$('#bk');if(bk)bk.scrollIntoView({block:'center'});break;
@@ -393,7 +548,7 @@ document.addEventListener('click',e=>{
     case 'toplan':if(!r)break;r.st='plan';r.amt=0;save();closeSheet();render();break;
     case 'move':if(!r)break;slotSheet(t('move'),`${esc(cById(r.cid).name)} · <b>${tm(r.time)}</b>`,r.date,r,'mvto');break;
     case 'mvto':{if(!r)break;const d=$('#sd').value||r.date,m=+b.dataset.t;if(D.recs.some(x=>x.id!==r.id&&x.date===d&&x.time===m)){toast(t('busy'));break}
-      r.date=d;r.time=m;save();closeSheet();S.date=r.date;S.tab='cal';S.view='day';S.cid=null;render();toast(t('moved'));break}
+      r.date=d;r.time=m;save();closeSheet();S.date=r.date;WV.F=r.date;S.tab='cal';S.cid=null;render();toast(t('moved'));break}
     case 'bookcl':{const c=cById(S.cid);if(c)slotSheet(t('bookCl'),esc(c.name),TODAY,{id:-1,date:'',time:-1},'bkto');break}
     case 'bkto':S.nd=$('#sd').value||TODAY;S.nt=+b.dataset.t;book(S.cid);break;
     case 'recback':sheetRec(S.rid);break;
@@ -411,6 +566,17 @@ document.addEventListener('click',e=>{
     case 'delcl':$('#acts').innerHTML=`<p>${t('delclq')}</p><button class="btn redf" data-act="delclyes">${t('yesdel')}</button><button class="btn" data-act="close">${t('cancel')}</button>`;break;
     case 'delclyes':{const id=S.editing;D.recs=D.recs.filter(x=>x.cid!==id);D.clients=D.clients.filter(c=>c.id!==id);save();S.cid=null;closeSheet();render();toast(t('deleted'));break}
     case 'close':closeSheet();break;
+    case 'undo':{const f=S.undo;S.undo=null;$('#toast').classList.remove('on','act');if(f)f();break}
+    case 'qdone':{const q=D.recs.find(x=>x.id===+b.dataset.id);if(!q)break;const am=lastAmt(q.cid);
+      if(!am){sheetRec(q.id);setTimeout(()=>{const a=$('#amt');if(a)a.focus()},250);break}
+      const prev=snapR();q.st='done';q.amt=am;save();S.fx={id:q.id,k:'done'};render();toast(`${t('done')}: ${fmtN(am)} ${t('sum')}`,undoTo(prev));break}
+    case 'qno':{const q=D.recs.find(x=>x.id===+b.dataset.id);if(!q)break;const prev=snapR();q.st='noshow';q.amt=0;save();render();toast(t('noshow'),undoTo(prev));break}
+    case 'lv':if(C)C.zoomTo(LVH[b.dataset.v]);break;
+    case 'win':if(C)C.zoomTo(clamp(WV.H*1.4,HMIN,HMAX));break;
+    case 'wout':if(C)C.zoomTo(clamp(WV.H/1.4,HMIN,HMAX));break;
+    case 'swapyes':{const[a2,b2]=(S.swap||[]).map(id=>D.recs.find(x=>x.id===id));if(!a2||!b2){closeSheet();break}const prev=snapR();
+      [a2.date,b2.date]=[b2.date,a2.date];[a2.time,b2.time]=[b2.time,a2.time];save();closeSheet();render();
+      toast(`${t('swapped')}: ${shortN(cById(a2.cid).name)} ↔ ${shortN(cById(b2.cid).name)}`,undoTo(prev));break}
     case 'rp':S.rp=b.dataset.v;S.sel=null;render();break;
     case 'bsel':S.sel=b.dataset.d;render();break;
     case 'lang':cfg.lang=b.dataset.l;save();render();break;
@@ -455,10 +621,10 @@ document.addEventListener('keydown',e=>{
 });
 // запрет масштабирования пальцами (iOS Safari игнорирует user-scalable=no)
 ['gesturestart','gesturechange','gestureend'].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
-document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale!==undefined&&e.scale!==1))e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(LOCK||e.touches.length>1||(e.scale!==undefined&&e.scale!==1))e.preventDefault()},{passive:false});
 let tx=0,ty=0;const scrEl=$('#scr');
 scrEl.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
-scrEl.addEventListener('touchend',e=>{if(!D||S.locked||S.tab!=='cal')return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){S.date=add(S.date,(dx<0?1:-1)*(S.view==='day'?1:7));render()}},{passive:true});
+scrEl.addEventListener('touchend',e=>{if(!D||S.locked||S.tab!=='cal'||S.view!=='day')return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){S.date=add(S.date,(dx<0?1:-1)*(S.view==='day'?1:7));render()}},{passive:true});
 document.addEventListener('visibilitychange',()=>{
   if(!D)return;
   if(document.hidden){S.hid=Date.now();flush();return}
@@ -472,9 +638,11 @@ function tick(){
   if(!D)return;
   const k=key(new Date());
   if(k!==TODAY){const old=TODAY;TODAY=k;if(S.date===old)S.date=k;if(!S.locked&&!sheetOpen())render();return}
-  if(!S.locked&&!sheetOpen()&&S.tab==='cal'&&S.view==='day'&&S.date===TODAY)render();
+  if(!S.locked&&!sheetOpen()&&S.tab==='cal'&&(S.view==='day'&&S.date===TODAY||S.view==='week'&&!TRK&&!LOCK&&!(C&&C.pin)))render();
 }
 setInterval(tick,30000);
+
+window.addEventListener('resize',()=>{if(C)C.place()});
 
 // ---------- старт ----------
 (async()=>{
