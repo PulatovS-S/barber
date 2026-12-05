@@ -453,6 +453,9 @@ document.addEventListener('keydown',e=>{
   if(S.locked){if(/^\d$/.test(e.key))pinKey(e.key);else if(e.key==='Backspace'){S.pinBuf=S.pinBuf.slice(0,-1);drawLock()}return}
   if(e.key==='Escape')closeSheet();
 });
+// запрет масштабирования пальцами (iOS Safari игнорирует user-scalable=no)
+['gesturestart','gesturechange','gestureend'].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale!==undefined&&e.scale!==1))e.preventDefault()},{passive:false});
 let tx=0,ty=0;const scrEl=$('#scr');
 scrEl.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
 scrEl.addEventListener('touchend',e=>{if(!D||S.locked||S.tab!=='cal')return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){S.date=add(S.date,(dx<0?1:-1)*(S.view==='day'?1:7));render()}},{passive:true});

@@ -1,7 +1,7 @@
 /* Barber — тема «тёмно-синий» (по референсу владельца) */
 :root{color-scheme:light;--page:#e3e7ee;--bg:#eef1f5;--card:#fff;--soft:#dfe7f5;--soft2:#cddaf0;--ink:#121a2c;--mut:#6b7386;--line:#e4e8ef;--dark:#14213d;--dark2:#28406b;--on:#fff;--acc:#2f5fd0;--acct:#e6edfb;--red:#d6455a;--redt:#fbe9ec;--sh:0 8px 24px -12px rgba(20,33,61,.22);--f:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;touch-action:pan-x pan-y}
 body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 var(--f);overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
