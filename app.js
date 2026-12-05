@@ -1,7 +1,7 @@
 'use strict';
 // Barber — журнал записей одного барбера. Данные хранятся только на телефоне (IndexedDB).
 (() => {
-const VER = '1.4';
+const VER = '1.5';
 const T = {
 uz:{cal:'Kalendar',cli:'Mijozlar',rep:'Hisobot',set:'Sozlamalar',day:'Kun',week:'Hafta',today:'Bugun',earned:'Ishlandi',served:'Mijozlar',avg:'O‘rtacha chek',left:'qoldi',sum:'so‘m',add:'Yozish',plan:'Kutilmoqda',done:'Bajarildi',noshow:'Kelmadi',dayoff:'Dam olish kuni',newrec:'Yangi yozuv',search:'Ism yoki telefon',newcl:'Yangi mijoz',name:'Ism',phone:'Telefon',note:'Izoh',notePh:'Masalan: yon tomonlar qisqa',save:'Saqlash',cancel:'Bekor qilish',amount:'Summa',move:'Ko‘chirish',del:'O‘chirish',delq:'Yozuv o‘chirilsinmi?',yesdel:'Ha, o‘chirish',back:'Orqaga',toplan:'Kutilmoqdaga qaytarish',call:'Qo‘ng‘iroq',busy:'Bu vaqt band',booked:'Yozildi',moved:'Ko‘chirildi',deleted:'O‘chirildi',savedT:'Saqlandi',visits:'tashrif',hist:'Tashriflar tarixi',month:'Oy',period:'Davr',revenue:'Tushum',vs:'oldingi davrga nisbatan',bydays:'Kunlar bo‘yicha',top:'Eng ko‘p to‘lagan mijozlar',lost:'Uzoq kelmaganlar',lostSub:'45 kundan ortiq kelmagan — qo‘ng‘iroq qilib chaqiring',lang:'Til',hours:'Ish vaqti',daysoff:'Dam olish kunlari',step:'Jadval qadami',min:'daq',pin:'Kirish',chpin:'PIN-kodni o‘zgartirish',bio:'Face ID / barmoq izi',bk:'Zaxira nusxa',exp:'Faylga saqlash',imp:'Fayldan tiklash',lastbk:'Oxirgi nusxa',bkWarn:'Bir haftadan ko‘p bo‘ldi — nusxa oling',lock:'Qulflash',enter:'PIN-kodni kiriting',newpin:'Yangi PIN-kod',again:'PIN-kodni takrorlang',wrong:'Noto‘g‘ri PIN-kod',pinok:'PIN-kod o‘zgartirildi',notfound:'Topilmadi',edit:'Tahrir',editcl:'Mijozni tahrirlash',delcl:'Mijozni o‘chirish',delclq:'Mijoz va uning tarixi o‘chirilsinmi?',needName:'Ismni kiriting',needAmt:'Summani kiriting',freeT:'Bo‘sh vaqtlar',noFree:'Bu kunda bo‘sh vaqt yo‘q',nobody:'Hozircha bo‘sh',noData:'Bu davrda tashrif yo‘q',
 gm:'Xayrli tong',gd:'Xayrli kun',ge:'Xayrli kech',nextCl:'Keyingi mijoz',firstRec:'Birinchi yozuv',noNext:'Kutilayotgan yozuv yo‘q',earnedDay:'kun davomida ishlandi',dayTotal:'Kun yakuni',sched:'Jadval',freeSlot:'Bo‘sh',bookCl:'Mijozni yozish',nearest:'Eng yaqin bo‘sh vaqt bugun',none:'yo‘q',date:'Sana',
@@ -22,6 +22,8 @@ waitS:n=>'Попробуйте через '+n+' сек'}
 };
 Object.assign(T.ru,{toCal:'В календарь',inCal:'В календаре ✓',calMoved:'Время изменилось — обновить в календаре',calApple:'Добавить в Календарь',calGoogle:'Google Календарь',calFile:'Скачать файл .ics',calNote:m=>`Напоминание придёт за ${m} мин — даже когда приложение закрыто.`,calNoteA:m=>`Google Календарь напомнит по своим настройкам (обычно за 30 мин). В файле .ics напоминание — за ${m} мин.`,calN:n=>`Будущих записей: ${n}`,calNone:'Новых будущих записей нет',remT:'Напоминания',remBefore:'Напомнить за, мин',calAll:'Новые записи — в календарь',calAllSub:n=>n?`Ещё не добавлено: ${n}`:'Все будущие записи уже в календаре',exitQ:'Нажмите «Назад» ещё раз, чтобы выйти',theme:'Тема',thDark:'Тёмная',thLight:'Светлая',unm:'Не отмечено',undo:'Отменить',lv_far:'Обзор',lv_mid:'Имена',lv_close:'Детали',swapQ:'Поменять местами?',swap:'Поменять',swapped:'Поменяли местами',offS:'Выходной',zin:'Крупнее',zout:'Мельче'});
 Object.assign(T.uz,{toCal:'Kalendarga',inCal:'Kalendarda ✓',calMoved:'Vaqt o‘zgardi — kalendarda yangilash',calApple:'Kalendarga qo‘shish',calGoogle:'Google Kalendar',calFile:'.ics faylni yuklab olish',calNote:m=>`Eslatma ${m} daqiqa oldin keladi — ilova yopiq bo‘lsa ham.`,calNoteA:m=>`Google Kalendar o‘z sozlamasi bo‘yicha eslatadi (odatda 30 daqiqa oldin). .ics faylda eslatma — ${m} daqiqa oldin.`,calN:n=>`Kelgusi yozuvlar: ${n}`,calNone:'Yangi kelgusi yozuvlar yo‘q',remT:'Eslatmalar',remBefore:'Oldindan, daqiqa',calAll:'Yangi yozuvlarni kalendarga',calAllSub:n=>n?`Hali qo‘shilmagan: ${n}`:'Barcha kelgusi yozuvlar kalendarda',exitQ:'Chiqish uchun «Orqaga»ni yana bosing',theme:'Mavzu',thDark:'Qorong‘i',thLight:'Yorug‘',unm:'Belgilanmagan',undo:'Qaytarish',lv_far:'Umumiy',lv_mid:'Ismlar',lv_close:'Batafsil',swapQ:'Almashtiraymi?',swap:'Almashtirish',swapped:'Almashtirildi',offS:'Dam olish',zin:'Kattaroq',zout:'Kichikroq'});
+Object.assign(T.ru,{pushT:'Уведомления на телефон',pushOnSub:m=>`Придут за ${m} мин до записи, даже если приложение закрыто`,pushOffSub:'Для этого время и имя клиента хранятся на сервере напоминаний',pushNeedInst:'На iPhone уведомления работают только из приложения на экране «Домой»',pushNo:'Этот браузер не поддерживает уведомления',pushDenied:'Уведомления запрещены — включите их в настройках телефона',pushAsk:'Нужно разрешить уведомления',pushErr:'Не получилось. Попробуйте ещё раз',pushNoNet:'Нет интернета',pushOnT:'Уведомления включены',pushTest:'Проверить уведомление',pushTestBody:'Так будут выглядеть напоминания о записях',pushSent:'Отправлено — уведомление придёт через пару секунд',pushBody:(m,n,h)=>`Через ${m} мин: ${n} · ${h}`});
+Object.assign(T.uz,{pushT:'Telefonga bildirishnomalar',pushOnSub:m=>`Yozuvdan ${m} daqiqa oldin keladi — ilova yopiq bo‘lsa ham`,pushOffSub:'Buning uchun vaqt va mijoz ismi eslatma serverida saqlanadi',pushNeedInst:'iPhone’da bildirishnomalar faqat «Uy» ekranidagi ilovadan ishlaydi',pushNo:'Bu brauzer bildirishnomalarni qo‘llamaydi',pushDenied:'Bildirishnomalar taqiqlangan — telefon sozlamalarida yoqing',pushAsk:'Bildirishnomalarga ruxsat bering',pushErr:'Bo‘lmadi. Yana urinib ko‘ring',pushNoNet:'Internet yo‘q',pushOnT:'Bildirishnomalar yoqildi',pushTest:'Bildirishnomani tekshirish',pushTestBody:'Yozuv eslatmalari shunday ko‘rinadi',pushSent:'Yuborildi — bir necha soniyada keladi',pushBody:(m,n,h)=>`${m} daqiqadan so‘ng: ${n} · ${h}`});
 const WD={uz:['Yakshanba','Dushanba','Seshanba','Chorshanba','Payshanba','Juma','Shanba'],ru:['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота']};
 const WS={uz:['Ya','Du','Se','Ch','Pa','Ju','Sh'],ru:['Вс','Пн','Вт','Ср','Чт','Пт','Сб']};
 const MO={uz:['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'],ru:['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря']};
@@ -81,7 +83,7 @@ function flush(){
   if(dbh){try{const tx=dbh.transaction(STORE,'readwrite');tx.objectStore(STORE).put(snap,'state');tx.onerror=tx.onabort=fail}catch(e){fail()}return}
   try{localStorage.setItem(LSP+'state',JSON.stringify(snap))}catch(e){fail()}
 }
-function save(){dv++;dirty=true;clearTimeout(saveT);saveT=setTimeout(flush,250)}
+function save(){dv++;dirty=true;clearTimeout(saveT);saveT=setTimeout(flush,250);pushLater()}
 const newId=()=>D.nid++;
 
 let S={tab:'cal',view:'week',date:TODAY,cid:null,cq:'',rp:'week',from:add(TODAY,-29),to:TODAY,sel:null,locked:true,pinMode:'unlock',pinBuf:'',pinNew:'',hid:0,fails:0,waitUntil:0,bioOk:false,instHide:false};
@@ -363,10 +365,78 @@ function calSheet(ids){
 function calMark(){cfg.cal=cfg.cal||{};const keep={};D.recs.forEach(r=>{if(isFut(r)&&cfg.cal[r.id])keep[r.id]=cfg.cal[r.id]});
   (S.calIds||[]).forEach(id=>{const r=D.recs.find(x=>x.id===id);if(r)keep[id]=recSig(r)});cfg.cal=keep;save();setTimeout(()=>{closeSheet();render()},600)}
 
+// ---------- push-уведомления барберу (сервер напоминаний на Cloudflare) ----------
+// На сервер уходит только время напоминания и строка «Через 30 мин: Имя · 14:00». Телефоны и суммы не уходят.
+const PUSH='https://barber-push.barber-app.workers.dev',VAPID='BB5kdjiBy8qg1RtbikG5QVYJLgzOo1d-d9sEznnFT_a4f3GggIHTg8UAn14OWCIGBDrzN-4tTB_vJSMd2sgMLeE';
+const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const pushOn_=()=>!!(cfg&&cfg.push&&cfg.push.on);
+const vapidKey=()=>{let s=VAPID.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+const swReady=()=>Promise.race([navigator.serviceWorker.ready,new Promise((_,rej)=>setTimeout(()=>rej(new Error('sw')),10000))]);
+const pushApi=(p,b)=>fetch(PUSH+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)})
+  .then(r=>r.json().catch(()=>({})).then(j=>{if(!r.ok)throw Object.assign(new Error(j.error||r.status),{code:r.status});return j}));
+let pushT=0,pushSig='';
+function pushItems(){
+  const m=cfg.remind||30,now=Date.now(),lim=add(TODAY,45),out=[];
+  D.recs.forEach(r=>{if(r.st!=='plan'||r.date<TODAY||r.date>lim)return;const c=cById(r.cid);if(!c)return;
+    const[y,mo,d]=r.date.split('-').map(Number),at=new Date(y,mo-1,d,0,r.time).getTime()-m*60000;if(at<=now)return;
+    out.push({k:`${r.id}|${r.date}|${r.time}|${m}`,at,title:'Barber',body:t('pushBody')(m,c.name,tm(r.time)),tag:'rec-'+r.id})});
+  return out.sort((a,b)=>a.at-b.at).slice(0,600);
+}
+function pushLater(){if(pushOn_()){clearTimeout(pushT);pushT=setTimeout(()=>pushSync(),1500)}}
+async function pushSync(force){
+  const p=cfg.push;if(!p||!p.on||!p.id||!navigator.onLine)return;
+  const items=pushItems(),sig=JSON.stringify(items.map(x=>[x.k,x.body]));
+  if(!force&&sig===pushSig)return;
+  try{await pushApi('/sync',{id:p.id,secret:p.secret,items});pushSig=sig}
+  catch(e){if(e.code===403)pushRenew()}
+}
+// При каждом запуске: обновить подписку на сервере (адрес подписки телефона мог смениться) и отправить расписание.
+async function pushRenew(){
+  const p=cfg.push;if(!p||!p.on||!pushOk())return;
+  if(Notification.permission==='denied'){cfg.push={on:false};save();render();return}
+  if(Notification.permission!=='granted'||!navigator.onLine)return;
+  try{const reg=await swReady();const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:vapidKey()});
+    const r=await pushApi('/register',{sub:sub.toJSON(),id:p.id,secret:p.secret});
+    if(r.id!==p.id||r.secret!==p.secret){cfg.push={on:true,id:r.id,secret:r.secret};save()}
+    pushSig='';await pushSync(true)}catch(e){}
+}
+async function pushEnable(){
+  if(isIOS&&!standalone()){toast(t('pushNeedInst'));return}
+  if(!pushOk()){toast(t('pushNo'));return}
+  if(!navigator.onLine){toast(t('pushNoNet'));return}
+  const perm=Notification.requestPermission(); // сразу в обработчике нажатия — иначе iPhone не покажет запрос
+  S.pushBusy=true;render();
+  try{
+    const ok=await perm;if(ok!=='granted'){toast(t(ok==='denied'?'pushDenied':'pushAsk'));return}
+    const reg=await swReady();
+    const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:vapidKey()});
+    const p=cfg.push||{},r=await pushApi('/register',{sub:sub.toJSON(),id:p.id,secret:p.secret});
+    cfg.push={on:true,id:r.id,secret:r.secret};save();pushSig='';await pushSync(true);toast(t('pushOnT'));
+  }catch(e){toast(t(navigator.onLine?'pushErr':'pushNoNet'))}
+  finally{S.pushBusy=false;render()}
+}
+async function pushDisable(){
+  const p=cfg.push||{};cfg.push={on:false};pushSig='';save();render();
+  try{if(p.id)await pushApi('/unregister',{id:p.id,secret:p.secret})}catch(e){}
+  try{const reg=await swReady(),s=await reg.pushManager.getSubscription();if(s)await s.unsubscribe()}catch(e){}
+}
+async function pushTest(){
+  const p=cfg.push;if(!p||!p.on)return;
+  try{const r=await pushApi('/test',{id:p.id,secret:p.secret,title:'Barber',body:t('pushTestBody')});
+    if(r.ok)toast(t('pushSent'));else{toast(t('pushErr'));if(r.code===404||r.code===410){cfg.push={on:false};save();render()}}}
+  catch(e){if(e.code===403){cfg.push={on:false};save();render()}toast(t(navigator.onLine?'pushErr':'pushNoNet'))}
+}
+function pushRow(){
+  const on=pushOn_();
+  const sub=on?t('pushOnSub')(cfg.remind||30):isIOS&&!standalone()?t('pushNeedInst'):!pushOk()?t('pushNo'):Notification.permission==='denied'?t('pushDenied'):t('pushOffSub');
+  return `<div class="it"><span class="tx"><span>${t('pushT')}</span><small class="sub2">${esc(sub)}</small></span><button class="sw${on?' on':''}" data-act="push" role="switch" aria-checked="${on}" aria-label="${t('pushT')}"${S.pushBusy?' disabled':''}></button></div>`+
+    (on?`<button class="it lnkr" data-act="pushtest"><span>${t('pushTest')}</span>${IC.r}</button>`:'');
+}
+
 function book(cid){
   if(D.recs.some(r=>r.date===S.nd&&r.time===S.nt)){toast(t('busy'));return}
   const nr={id:newId(),cid,date:S.nd,time:S.nt,st:'plan',amt:0};D.recs.push(nr);save();
-  const vis=S.tab==='cal'&&S.view==='week'&&S.nd>=S.date&&S.nd<add(S.date,7);closeSheet();if(S.tab!=='cal')S.view='week';if(!vis)S.date=S.nd;WV.F=S.nd;S.tab='cal';S.cid=null;render();if(isFut(nr))toast(t('booked'),()=>calSheet([nr.id]),t('toCal'));else toast(t('booked'));
+  const vis=S.tab==='cal'&&S.view==='week'&&S.nd>=S.date&&S.nd<add(S.date,7);closeSheet();if(S.tab!=='cal')S.view='week';if(!vis)S.date=S.nd;WV.F=S.nd;S.tab='cal';S.cid=null;render();if(isFut(nr)&&!pushOn_())toast(t('booked'),()=>calSheet([nr.id]),t('toCal'));else toast(t('booked'));
 }
 function contact(c){
   if(!digits(c.phone))return '';
@@ -454,7 +524,7 @@ function sett(){
   <div class="it col"><span>${t('daysoff')}</span><div class="dch">${[1,2,3,4,5,6,0].map(i=>`<button data-act="off" data-i="${i}" class="${cfg.off.includes(i)?'on':''}" aria-pressed="${cfg.off.includes(i)}">${WS[cfg.lang][i]}</button>`).join('')}</div></div>
   <div class="it"><span>${t('step')}</span><div class="seg">${[30,60].map(s=>`<button data-act="step" data-s="${s}" class="${cfg.step===s?'on':''}">${s} ${t('min')}</button>`).join('')}</div></div></div></div>
   <div class="sect"><div class="card"><h4>${t('pin')}</h4><button class="it lnkr" data-act="chpin"><span>${t('chpin')}</span>${IC.r}</button><div class="it"><span>${t('bio')}</span><button class="sw${cfg.bio?' on':''}" data-act="bio" role="switch" aria-checked="${cfg.bio}" aria-label="${t('bio')}"></button></div><button class="it lnkr" data-act="lock"><span>${t('lock')}</span>${IC.lock}</button></div></div>
-  <div class="sect"><div class="card"><h4>${t('remT')}</h4><div class="it"><span>${t('remBefore')}</span><div class="seg">${[15,30,60].map(v=>`<button data-act="remind" data-v="${v}" class="${(cfg.remind||30)===v?'on':''}">${v}</button>`).join('')}</div></div><button class="it lnkr" data-act="calall"><span class="tx"><span>${t('calAll')}</span><small class="sub2">${esc(t('calAllSub')(calTodo().length))}</small></span>${IC.r}</button></div></div>
+  <div class="sect"><div class="card"><h4>${t('remT')}</h4>${pushRow()}<div class="it"><span>${t('remBefore')}</span><div class="seg">${[15,30,60].map(v=>`<button data-act="remind" data-v="${v}" class="${(cfg.remind||30)===v?'on':''}">${v}</button>`).join('')}</div></div><button class="it lnkr" data-act="calall"><span class="tx"><span>${t('calAll')}</span><small class="sub2">${esc(t('calAllSub')(calTodo().length))}</small></span>${IC.r}</button></div></div>
   <div class="sect" id="bk"><div class="card"><h4>${t('bk')}</h4><div class="it"><span>${t('lastbk')}</span><b class="${warn?'warn':''}">${cfg.lastBk?esc(t('ago')(bd)):t('never')}</b></div>${warn?`<p class="warnp">${t('bkWarn')}</p>`:''}<div class="bkb"><button class="btn" data-act="exp">${t('exp')}</button><label class="btn" for="impf">${t('imp')}</label><input type="file" id="impf" accept=".json,application/json,text/plain" hidden></div></div></div>
   ${instCard()}
   <p class="ver">${t('dataInfo')}<br>Barber ${VER}</p>`;
@@ -627,6 +697,8 @@ document.addEventListener('click',e=>{
     case 'calall':calSheet(calTodo().map(r=>r.id));break;
     case 'calmark':calMark();break;
     case 'remind':cfg.remind=+b.dataset.v||30;save();render();break;
+    case 'push':if(S.pushBusy)break;if(pushOn_())pushDisable();else pushEnable();break;
+    case 'pushtest':pushTest();break;
     case 'theme':cfg.theme=b.dataset.v==='light'?'light':'dark';save();applyTheme();render();break;
     case 'off':{const i=+b.dataset.i,p=cfg.off.indexOf(i);p<0?cfg.off.push(i):cfg.off.splice(p,1);save();render();break}
     case 'step':cfg.step=+b.dataset.s;save();render();break;
@@ -680,9 +752,10 @@ document.addEventListener('visibilitychange',()=>{
   if(!D)return;
   if(document.hidden){S.hid=Date.now();flush();return}
   if(S.hid&&Date.now()-S.hid>5*60e3&&cfg.pinHash&&!S.locked)lockNow();
-  tick();
+  tick();pushLater();
 });
 window.addEventListener('pagehide',()=>{if(D)flush()});
+addEventListener('online',()=>{if(D)pushSync()});
 
 // смена дня в полночь и движение линии «сейчас»
 function tick(){
@@ -705,6 +778,7 @@ window.addEventListener('resize',()=>{if(C)C.place()});
   render();
   try{S.bioOk=!!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){S.bioOk=false}
   if(S.locked)drawLock();
+  pushRenew();
 })();
 // «Назад» (Android, жест): не выходим из приложения, а идём на шаг назад. Выход — только вторым нажатием на главном экране.
 let backT=0;

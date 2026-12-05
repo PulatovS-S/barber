@@ -1,5 +1,5 @@
 // Офлайн-кэш приложения. При каждом обновлении кода увеличивайте VERSION.
-const VERSION = 'barber-v6';
+const VERSION = 'barber-v7';
 const CORE = ['./', 'index.html', 'app.css', 'app.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
@@ -26,5 +26,22 @@ self.addEventListener('fetch', e => {
       return res;
     }).catch(() => hit || caches.match('index.html'));
     return hit || net;
+  }));
+});
+
+// Напоминания о записях: сервер присылает push, показываем уведомление даже при закрытом приложении.
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Barber', {
+    body: d.body || '', tag: d.tag || 'barber', renotify: true,
+    icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { url: self.registration.scope }
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    const w = list.find(c => c.url.startsWith(self.registration.scope));
+    return w ? w.focus() : self.clients.openWindow(self.registration.scope);
   }));
 });
