@@ -1,6 +1,6 @@
 // Демо-копия: свой кэш «barber-demo-…», чужие кэши не трогает.
 // Офлайн-кэш приложения. При каждом обновлении кода увеличивайте VERSION.
-const VERSION = 'barber-demo-v1';
+const VERSION = 'barber-demo-v2';
 const CORE = ['./', 'index.html', 'seed.js', '../app.css', '../app.js', 'manifest.webmanifest',
   '../icons/icon-192.png', '../icons/icon-512.png', '../icons/apple-touch-icon.png'];
 

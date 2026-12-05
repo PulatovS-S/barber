@@ -1,7 +1,7 @@
 'use strict';
 // Barber — журнал записей одного барбера. Данные хранятся только на телефоне (IndexedDB).
 (() => {
-const VER = '1.3';
+const VER = '1.4';
 const T = {
 uz:{cal:'Kalendar',cli:'Mijozlar',rep:'Hisobot',set:'Sozlamalar',day:'Kun',week:'Hafta',today:'Bugun',earned:'Ishlandi',served:'Mijozlar',avg:'O‘rtacha chek',left:'qoldi',sum:'so‘m',add:'Yozish',plan:'Kutilmoqda',done:'Bajarildi',noshow:'Kelmadi',dayoff:'Dam olish kuni',newrec:'Yangi yozuv',search:'Ism yoki telefon',newcl:'Yangi mijoz',name:'Ism',phone:'Telefon',note:'Izoh',notePh:'Masalan: yon tomonlar qisqa',save:'Saqlash',cancel:'Bekor qilish',amount:'Summa',move:'Ko‘chirish',del:'O‘chirish',delq:'Yozuv o‘chirilsinmi?',yesdel:'Ha, o‘chirish',back:'Orqaga',toplan:'Kutilmoqdaga qaytarish',call:'Qo‘ng‘iroq',busy:'Bu vaqt band',booked:'Yozildi',moved:'Ko‘chirildi',deleted:'O‘chirildi',savedT:'Saqlandi',visits:'tashrif',hist:'Tashriflar tarixi',month:'Oy',period:'Davr',revenue:'Tushum',vs:'oldingi davrga nisbatan',bydays:'Kunlar bo‘yicha',top:'Eng ko‘p to‘lagan mijozlar',lost:'Uzoq kelmaganlar',lostSub:'45 kundan ortiq kelmagan — qo‘ng‘iroq qilib chaqiring',lang:'Til',hours:'Ish vaqti',daysoff:'Dam olish kunlari',step:'Jadval qadami',min:'daq',pin:'Kirish',chpin:'PIN-kodni o‘zgartirish',bio:'Face ID / barmoq izi',bk:'Zaxira nusxa',exp:'Faylga saqlash',imp:'Fayldan tiklash',lastbk:'Oxirgi nusxa',bkWarn:'Bir haftadan ko‘p bo‘ldi — nusxa oling',lock:'Qulflash',enter:'PIN-kodni kiriting',newpin:'Yangi PIN-kod',again:'PIN-kodni takrorlang',wrong:'Noto‘g‘ri PIN-kod',pinok:'PIN-kod o‘zgartirildi',notfound:'Topilmadi',edit:'Tahrir',editcl:'Mijozni tahrirlash',delcl:'Mijozni o‘chirish',delclq:'Mijoz va uning tarixi o‘chirilsinmi?',needName:'Ismni kiriting',needAmt:'Summani kiriting',freeT:'Bo‘sh vaqtlar',noFree:'Bu kunda bo‘sh vaqt yo‘q',nobody:'Hozircha bo‘sh',noData:'Bu davrda tashrif yo‘q',
 gm:'Xayrli tong',gd:'Xayrli kun',ge:'Xayrli kech',nextCl:'Keyingi mijoz',firstRec:'Birinchi yozuv',noNext:'Kutilayotgan yozuv yo‘q',earnedDay:'kun davomida ishlandi',dayTotal:'Kun yakuni',sched:'Jadval',freeSlot:'Bo‘sh',bookCl:'Mijozni yozish',nearest:'Eng yaqin bo‘sh vaqt bugun',none:'yo‘q',date:'Sana',
@@ -20,8 +20,8 @@ visN:n=>{const a=n%10,b=n%100;return n+' '+(a===1&&b!==11?'визит':a>=2&&a<=
 recsN:n=>{const a=n%10,b=n%100;return n+' '+(a===1&&b!==11?'запись':a>=2&&a<=4&&(b<10||b>=20)?'записи':'записей')},
 waitS:n=>'Попробуйте через '+n+' сек'}
 };
-Object.assign(T.ru,{exitQ:'Нажмите «Назад» ещё раз, чтобы выйти',theme:'Тема',thDark:'Тёмная',thLight:'Светлая',unm:'Не отмечено',undo:'Отменить',lv_far:'Обзор',lv_mid:'Имена',lv_close:'Детали',swapQ:'Поменять местами?',swap:'Поменять',swapped:'Поменяли местами',offS:'Выходной',zin:'Крупнее',zout:'Мельче'});
-Object.assign(T.uz,{exitQ:'Chiqish uchun «Orqaga»ni yana bosing',theme:'Mavzu',thDark:'Qorong‘i',thLight:'Yorug‘',unm:'Belgilanmagan',undo:'Qaytarish',lv_far:'Umumiy',lv_mid:'Ismlar',lv_close:'Batafsil',swapQ:'Almashtiraymi?',swap:'Almashtirish',swapped:'Almashtirildi',offS:'Dam olish',zin:'Kattaroq',zout:'Kichikroq'});
+Object.assign(T.ru,{toCal:'В календарь',inCal:'В календаре ✓',calMoved:'Время изменилось — обновить в календаре',calApple:'Добавить в Календарь',calGoogle:'Google Календарь',calFile:'Скачать файл .ics',calNote:m=>`Напоминание придёт за ${m} мин — даже когда приложение закрыто.`,calNoteA:m=>`Google Календарь напомнит по своим настройкам (обычно за 30 мин). В файле .ics напоминание — за ${m} мин.`,calN:n=>`Будущих записей: ${n}`,calNone:'Новых будущих записей нет',remT:'Напоминания',remBefore:'Напомнить за, мин',calAll:'Новые записи — в календарь',calAllSub:n=>n?`Ещё не добавлено: ${n}`:'Все будущие записи уже в календаре',exitQ:'Нажмите «Назад» ещё раз, чтобы выйти',theme:'Тема',thDark:'Тёмная',thLight:'Светлая',unm:'Не отмечено',undo:'Отменить',lv_far:'Обзор',lv_mid:'Имена',lv_close:'Детали',swapQ:'Поменять местами?',swap:'Поменять',swapped:'Поменяли местами',offS:'Выходной',zin:'Крупнее',zout:'Мельче'});
+Object.assign(T.uz,{toCal:'Kalendarga',inCal:'Kalendarda ✓',calMoved:'Vaqt o‘zgardi — kalendarda yangilash',calApple:'Kalendarga qo‘shish',calGoogle:'Google Kalendar',calFile:'.ics faylni yuklab olish',calNote:m=>`Eslatma ${m} daqiqa oldin keladi — ilova yopiq bo‘lsa ham.`,calNoteA:m=>`Google Kalendar o‘z sozlamasi bo‘yicha eslatadi (odatda 30 daqiqa oldin). .ics faylda eslatma — ${m} daqiqa oldin.`,calN:n=>`Kelgusi yozuvlar: ${n}`,calNone:'Yangi kelgusi yozuvlar yo‘q',remT:'Eslatmalar',remBefore:'Oldindan, daqiqa',calAll:'Yangi yozuvlarni kalendarga',calAllSub:n=>n?`Hali qo‘shilmagan: ${n}`:'Barcha kelgusi yozuvlar kalendarda',exitQ:'Chiqish uchun «Orqaga»ni yana bosing',theme:'Mavzu',thDark:'Qorong‘i',thLight:'Yorug‘',unm:'Belgilanmagan',undo:'Qaytarish',lv_far:'Umumiy',lv_mid:'Ismlar',lv_close:'Batafsil',swapQ:'Almashtiraymi?',swap:'Almashtirish',swapped:'Almashtirildi',offS:'Dam olish',zin:'Kattaroq',zout:'Kichikroq'});
 const WD={uz:['Yakshanba','Dushanba','Seshanba','Chorshanba','Payshanba','Juma','Shanba'],ru:['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота']};
 const WS={uz:['Ya','Du','Se','Ch','Pa','Ju','Sh'],ru:['Вс','Пн','Вт','Ср','Чт','Пт','Сб']};
 const MO={uz:['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'],ru:['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря']};
@@ -60,7 +60,7 @@ const isMobile=isIOS||/Android/i.test(ua);
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 
 // ---------- данные ----------
-const fresh=lang=>({v:1,nid:1,clients:[],recs:[],cfg:{lang,start:600,end:1260,step:30,off:[0],bio:false,bioId:null,pinHash:null,pinSalt:null,lastBk:null,since:TODAY,theme:'dark'}});
+const fresh=lang=>({v:1,nid:1,clients:[],recs:[],cfg:{lang,start:600,end:1260,step:30,off:[0],bio:false,bioId:null,pinHash:null,pinSalt:null,lastBk:null,since:TODAY,theme:'dark',remind:30,cal:{}}});
 let D,cfg;
 const applyTheme=()=>{const l=cfg&&cfg.theme==='light';document.documentElement.dataset.theme=l?'light':'dark';
   const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=l?'#F5F7FB':'#0B1120';try{localStorage.setItem(LSP+'theme',l?'light':'dark')}catch(e){}};
@@ -111,7 +111,7 @@ const monday=k=>add(k,-((parse(k).getDay()+6)%7));
 const bkDays=()=>diff(cfg.lastBk||cfg.since||TODAY,TODAY);
 const needBk=()=>D.recs.length>0&&bkDays()>=7;
 
-function toast(m,undo){const e=$('#toast');S.undo=undo||null;e.innerHTML=`<span>${esc(m)}</span>${undo?`<button data-act="undo">${t('undo')}</button>`:''}`;e.classList.add('on');e.classList.toggle('act',!!undo);clearTimeout(toast.h);toast.h=setTimeout(()=>{e.classList.remove('on','act');S.undo=null},undo?4500:2200)}
+function toast(m,undo,lbl){const e=$('#toast');S.undo=undo||null;e.innerHTML=`<span>${esc(m)}</span>${undo?`<button data-act="undo">${esc(lbl||t('undo'))}</button>`:''}`;e.classList.add('on');e.classList.toggle('act',!!undo);clearTimeout(toast.h);toast.h=setTimeout(()=>{e.classList.remove('on','act');S.undo=null},undo?4500:2200)}
 const snapR=()=>JSON.stringify(D.recs);
 const undoTo=s=>()=>{D.recs=JSON.parse(s);save();render()};
 function openSheet(h){$('#sh').innerHTML=h;$('#ov').classList.add('open');$('#sh').scrollTop=0}
@@ -332,10 +332,41 @@ function qres(q){
   const l=sorted().map(x=>x[0]).filter(c=>!qq||c.name.toLowerCase().includes(qq)||(qd.length>1&&digits(c.phone).includes(qd))).slice(0,5);
   return l.map(c=>`<button class="cl" data-act="book" data-cid="${c.id}">${av(c)}<span class="tx"><span class="nm">${esc(c.name)}</span><small>${esc(c.phone)}</small></span></button>`).join('')||`<p class="empty">${t('notfound')}</p>`;
 }
+// ---------- календарь телефона: напоминания барберу без сервера ----------
+const icsEsc=x=>String(x||'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/([,;])/g,'\\$1');
+const icsDT=(d,m)=>d.replace(/-/g,'')+'T'+pad(Math.floor(m/60))+pad(m%60)+'00';
+const recSig=r=>r.date+'|'+r.time;
+const isFut=r=>r.st==='plan'&&(r.date>TODAY||(r.date===TODAY&&r.time>nowMin()));
+const calSt=r=>{const c=cfg.cal||{};return !c[r.id]?'':c[r.id]===recSig(r)?'in':'moved'};
+const calTodo=()=>D.recs.filter(r=>isFut(r)&&calSt(r)!=='in').sort((a,b)=>tkey(a).localeCompare(tkey(b)));
+function icsOf(list){
+  const st=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const ev=list.map(r=>{const c=cById(r.cid);return ['BEGIN:VEVENT',`UID:barber-${r.id}-${icsDT(r.date,r.time)}@pulatovs-s.github.io`,`DTSTAMP:${st}`,
+    `DTSTART:${icsDT(r.date,r.time)}`,`DTEND:${icsDT(r.date,r.time+cfg.step)}`,`SUMMARY:${icsEsc('✂ '+c.name)}`,c.phone?`DESCRIPTION:${icsEsc(c.phone)}`:'',
+    'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${icsEsc(c.name+' · '+tm(r.time))}`,`TRIGGER:-PT${cfg.remind||30}M`,'END:VALARM','END:VEVENT'].filter(Boolean).join('\r\n')});
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Barber//RU','CALSCALE:GREGORIAN','METHOD:PUBLISH',...ev,'END:VCALENDAR'].join('\r\n')+'\r\n';
+}
+const gcal=r=>{const c=cById(r.cid),q=new URLSearchParams({action:'TEMPLATE',text:'✂ '+c.name,dates:icsDT(r.date,r.time)+'/'+icsDT(r.date,r.time+cfg.step),details:c.phone||''});
+  try{q.set('ctz',Intl.DateTimeFormat().resolvedOptions().timeZone)}catch(e){}return 'https://calendar.google.com/calendar/render?'+q};
+// Как у известных библиотек: на iPhone файл календаря открывается только по нажатию на ссылку — поэтому окно с кнопками.
+function calSheet(ids){
+  const list=ids.map(id=>D.recs.find(r=>r.id===id)).filter(Boolean);if(!list.length){toast(t('calNone'));return}
+  S.calIds=list.map(r=>r.id);const ics=icsOf(list),one=list.length===1,r=list[0];
+  if(S.calUrl)URL.revokeObjectURL(S.calUrl);S.calUrl=URL.createObjectURL(new Blob([ics],{type:'text/calendar;charset=utf-8'}));
+  const sub=one?`${esc(cById(r.cid).name)} · ${esc(wday(r.date))}, ${esc(dlong(r.date))} · <b>${tm(r.time)}</b>`:esc(t('calN')(list.length));
+  let b='';
+  if(isIOS)b+=`<a class="btn pri full" data-act="calmark" href="data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}" target="_blank" rel="noopener">${IC.cal}${t('calApple')}</a>`;
+  else if(one)b+=`<a class="btn pri full" data-act="calmark" href="${esc(gcal(r))}" target="_blank" rel="noopener">${IC.cal}${t('calGoogle')}</a>`;
+  b+=`<a class="btn full${!isIOS&&!one?' pri':''}" data-act="calmark" href="${S.calUrl}" download="barber-${one?r.date+'-'+tm(r.time).replace(':',''):'zapisi'}.ics">${t('calFile')}</a>`;
+  openSheet(`<h2>${t('toCal')}</h2><p class="sub">${sub}</p><p class="note" style="margin:10px 0 14px">${esc(isIOS?t('calNote')(cfg.remind||30):t('calNoteA')(cfg.remind||30))}</p><div class="calb">${b}</div><button class="btn full" data-act="close" style="margin-top:8px">${t('cancel')}</button>`);
+}
+function calMark(){cfg.cal=cfg.cal||{};const keep={};D.recs.forEach(r=>{if(isFut(r)&&cfg.cal[r.id])keep[r.id]=cfg.cal[r.id]});
+  (S.calIds||[]).forEach(id=>{const r=D.recs.find(x=>x.id===id);if(r)keep[id]=recSig(r)});cfg.cal=keep;save();setTimeout(()=>{closeSheet();render()},600)}
+
 function book(cid){
   if(D.recs.some(r=>r.date===S.nd&&r.time===S.nt)){toast(t('busy'));return}
-  D.recs.push({id:newId(),cid,date:S.nd,time:S.nt,st:'plan',amt:0});save();
-  const vis=S.tab==='cal'&&S.view==='week'&&S.nd>=S.date&&S.nd<add(S.date,7);closeSheet();if(S.tab!=='cal')S.view='week';if(!vis)S.date=S.nd;WV.F=S.nd;S.tab='cal';S.cid=null;render();toast(t('booked'));
+  const nr={id:newId(),cid,date:S.nd,time:S.nt,st:'plan',amt:0};D.recs.push(nr);save();
+  const vis=S.tab==='cal'&&S.view==='week'&&S.nd>=S.date&&S.nd<add(S.date,7);closeSheet();if(S.tab!=='cal')S.view='week';if(!vis)S.date=S.nd;WV.F=S.nd;S.tab='cal';S.cid=null;render();if(isFut(nr))toast(t('booked'),()=>calSheet([nr.id]),t('toCal'));else toast(t('booked'));
 }
 function contact(c){
   if(!digits(c.phone))return '';
@@ -345,6 +376,7 @@ function contact(c){
 function sheetRec(id){
   const r=D.recs.find(x=>x.id===id);if(!r)return;const c=cById(r.cid);S.rid=id;
   let h=`<button class="rn" data-act="client" data-id="${c.id}">${av(c)}<span><b>${esc(c.name)}</b><small>${esc(c.phone)}</small></span>${IC.r}</button><p class="sub">${esc(wday(r.date))}, ${esc(dlong(r.date))} · <b>${tm(r.time)}</b> &nbsp;<span class="pill p-${stOf(r)}">${t(stOf(r))}</span></p>${contact(c)}`;
+  if(isFut(r)){const cs=calSt(r);h+=`<button class="btn full calr${cs==='in'?' in':''}" data-act="cal1">${IC.cal}${cs==='in'?t('inCal'):cs==='moved'?t('calMoved'):t('toCal')}</button>`}
   if(r.st!=='noshow')h+=`<label class="lb" for="amt">${t('amount')}</label><div class="amt"><input class="in" id="amt" inputmode="numeric" placeholder="0" autocomplete="off" value="${r.amt?fmtN(r.amt):''}"><span>${t('sum')}</span></div><button class="btn pri full" data-act="done">${IC.ok}${r.st==='done'?t('save'):t('done')}</button>`;
   h+=`<div class="acts" id="acts">${r.st==='plan'?`<button class="btn" data-act="noshow">${t('noshow')}</button><button class="btn" data-act="move">${t('move')}</button>`:`<button class="btn" data-act="toplan">${t('toplan')}</button>`}<button class="btn red" data-act="del">${t('del')}</button></div>`;
   openSheet(h);
@@ -422,6 +454,7 @@ function sett(){
   <div class="it col"><span>${t('daysoff')}</span><div class="dch">${[1,2,3,4,5,6,0].map(i=>`<button data-act="off" data-i="${i}" class="${cfg.off.includes(i)?'on':''}" aria-pressed="${cfg.off.includes(i)}">${WS[cfg.lang][i]}</button>`).join('')}</div></div>
   <div class="it"><span>${t('step')}</span><div class="seg">${[30,60].map(s=>`<button data-act="step" data-s="${s}" class="${cfg.step===s?'on':''}">${s} ${t('min')}</button>`).join('')}</div></div></div></div>
   <div class="sect"><div class="card"><h4>${t('pin')}</h4><button class="it lnkr" data-act="chpin"><span>${t('chpin')}</span>${IC.r}</button><div class="it"><span>${t('bio')}</span><button class="sw${cfg.bio?' on':''}" data-act="bio" role="switch" aria-checked="${cfg.bio}" aria-label="${t('bio')}"></button></div><button class="it lnkr" data-act="lock"><span>${t('lock')}</span>${IC.lock}</button></div></div>
+  <div class="sect"><div class="card"><h4>${t('remT')}</h4><div class="it"><span>${t('remBefore')}</span><div class="seg">${[15,30,60].map(v=>`<button data-act="remind" data-v="${v}" class="${(cfg.remind||30)===v?'on':''}">${v}</button>`).join('')}</div></div><button class="it lnkr" data-act="calall"><span class="tx"><span>${t('calAll')}</span><small class="sub2">${esc(t('calAllSub')(calTodo().length))}</small></span>${IC.r}</button></div></div>
   <div class="sect" id="bk"><div class="card"><h4>${t('bk')}</h4><div class="it"><span>${t('lastbk')}</span><b class="${warn?'warn':''}">${cfg.lastBk?esc(t('ago')(bd)):t('never')}</b></div>${warn?`<p class="warnp">${t('bkWarn')}</p>`:''}<div class="bkb"><button class="btn" data-act="exp">${t('exp')}</button><label class="btn" for="impf">${t('imp')}</label><input type="file" id="impf" accept=".json,application/json,text/plain" hidden></div></div></div>
   ${instCard()}
   <p class="ver">${t('dataInfo')}<br>Barber ${VER}</p>`;
@@ -590,6 +623,10 @@ document.addEventListener('click',e=>{
     case 'rp':S.rp=b.dataset.v;S.sel=null;render();break;
     case 'bsel':S.sel=b.dataset.d;render();break;
     case 'lang':cfg.lang=b.dataset.l;save();render();break;
+    case 'cal1':calSheet([S.rid]);break;
+    case 'calall':calSheet(calTodo().map(r=>r.id));break;
+    case 'calmark':calMark();break;
+    case 'remind':cfg.remind=+b.dataset.v||30;save();render();break;
     case 'theme':cfg.theme=b.dataset.v==='light'?'light':'dark';save();applyTheme();render();break;
     case 'off':{const i=+b.dataset.i,p=cfg.off.indexOf(i);p<0?cfg.off.push(i):cfg.off.splice(p,1);save();render();break}
     case 'step':cfg.step=+b.dataset.s;save();render();break;
