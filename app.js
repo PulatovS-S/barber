@@ -1,7 +1,7 @@
 'use strict';
 // Barber — журнал записей одного барбера. Данные хранятся только на телефоне (IndexedDB).
 (() => {
-const VER = '1.1';
+const VER = '1.2';
 const T = {
 uz:{cal:'Kalendar',cli:'Mijozlar',rep:'Hisobot',set:'Sozlamalar',day:'Kun',week:'Hafta',today:'Bugun',earned:'Ishlandi',served:'Mijozlar',avg:'O‘rtacha chek',left:'qoldi',sum:'so‘m',add:'Yozish',plan:'Kutilmoqda',done:'Bajarildi',noshow:'Kelmadi',dayoff:'Dam olish kuni',newrec:'Yangi yozuv',search:'Ism yoki telefon',newcl:'Yangi mijoz',name:'Ism',phone:'Telefon',note:'Izoh',notePh:'Masalan: yon tomonlar qisqa',save:'Saqlash',cancel:'Bekor qilish',amount:'Summa',move:'Ko‘chirish',del:'O‘chirish',delq:'Yozuv o‘chirilsinmi?',yesdel:'Ha, o‘chirish',back:'Orqaga',toplan:'Kutilmoqdaga qaytarish',call:'Qo‘ng‘iroq',busy:'Bu vaqt band',booked:'Yozildi',moved:'Ko‘chirildi',deleted:'O‘chirildi',savedT:'Saqlandi',visits:'tashrif',hist:'Tashriflar tarixi',month:'Oy',period:'Davr',revenue:'Tushum',vs:'oldingi davrga nisbatan',bydays:'Kunlar bo‘yicha',top:'Eng ko‘p to‘lagan mijozlar',lost:'Uzoq kelmaganlar',lostSub:'45 kundan ortiq kelmagan — qo‘ng‘iroq qilib chaqiring',lang:'Til',hours:'Ish vaqti',daysoff:'Dam olish kunlari',step:'Jadval qadami',min:'daq',pin:'Kirish',chpin:'PIN-kodni o‘zgartirish',bio:'Face ID / barmoq izi',bk:'Zaxira nusxa',exp:'Faylga saqlash',imp:'Fayldan tiklash',lastbk:'Oxirgi nusxa',bkWarn:'Bir haftadan ko‘p bo‘ldi — nusxa oling',lock:'Qulflash',enter:'PIN-kodni kiriting',newpin:'Yangi PIN-kod',again:'PIN-kodni takrorlang',wrong:'Noto‘g‘ri PIN-kod',pinok:'PIN-kod o‘zgartirildi',notfound:'Topilmadi',edit:'Tahrir',editcl:'Mijozni tahrirlash',delcl:'Mijozni o‘chirish',delclq:'Mijoz va uning tarixi o‘chirilsinmi?',needName:'Ismni kiriting',needAmt:'Summani kiriting',freeT:'Bo‘sh vaqtlar',noFree:'Bu kunda bo‘sh vaqt yo‘q',nobody:'Hozircha bo‘sh',noData:'Bu davrda tashrif yo‘q',
 gm:'Xayrli tong',gd:'Xayrli kun',ge:'Xayrli kech',nextCl:'Keyingi mijoz',firstRec:'Birinchi yozuv',noNext:'Kutilayotgan yozuv yo‘q',earnedDay:'kun davomida ishlandi',dayTotal:'Kun yakuni',sched:'Jadval',freeSlot:'Bo‘sh',bookCl:'Mijozni yozish',nearest:'Eng yaqin bo‘sh vaqt bugun',none:'yo‘q',date:'Sana',
@@ -20,8 +20,8 @@ visN:n=>{const a=n%10,b=n%100;return n+' '+(a===1&&b!==11?'визит':a>=2&&a<=
 recsN:n=>{const a=n%10,b=n%100;return n+' '+(a===1&&b!==11?'запись':a>=2&&a<=4&&(b<10||b>=20)?'записи':'записей')},
 waitS:n=>'Попробуйте через '+n+' сек'}
 };
-Object.assign(T.ru,{unm:'Не отмечено',undo:'Отменить',lv_far:'Обзор',lv_mid:'Имена',lv_close:'Детали',swapQ:'Поменять местами?',swap:'Поменять',swapped:'Поменяли местами',offS:'Выходной',zin:'Крупнее',zout:'Мельче'});
-Object.assign(T.uz,{unm:'Belgilanmagan',undo:'Qaytarish',lv_far:'Umumiy',lv_mid:'Ismlar',lv_close:'Batafsil',swapQ:'Almashtiraymi?',swap:'Almashtirish',swapped:'Almashtirildi',offS:'Dam olish',zin:'Kattaroq',zout:'Kichikroq'});
+Object.assign(T.ru,{theme:'Тема',thDark:'Тёмная',thLight:'Светлая',unm:'Не отмечено',undo:'Отменить',lv_far:'Обзор',lv_mid:'Имена',lv_close:'Детали',swapQ:'Поменять местами?',swap:'Поменять',swapped:'Поменяли местами',offS:'Выходной',zin:'Крупнее',zout:'Мельче'});
+Object.assign(T.uz,{theme:'Mavzu',thDark:'Qorong‘i',thLight:'Yorug‘',unm:'Belgilanmagan',undo:'Qaytarish',lv_far:'Umumiy',lv_mid:'Ismlar',lv_close:'Batafsil',swapQ:'Almashtiraymi?',swap:'Almashtirish',swapped:'Almashtirildi',offS:'Dam olish',zin:'Kattaroq',zout:'Kichikroq'});
 const WD={uz:['Yakshanba','Dushanba','Seshanba','Chorshanba','Payshanba','Juma','Shanba'],ru:['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота']};
 const WS={uz:['Ya','Du','Se','Ch','Pa','Ju','Sh'],ru:['Вс','Пн','Вт','Ср','Чт','Пт','Сб']};
 const MO={uz:['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'],ru:['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря']};
@@ -56,9 +56,11 @@ const isMobile=isIOS||/Android/i.test(ua);
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 
 // ---------- данные ----------
-const fresh=lang=>({v:1,nid:1,clients:[],recs:[],cfg:{lang,start:600,end:1260,step:30,off:[0],bio:false,bioId:null,pinHash:null,pinSalt:null,lastBk:null,since:TODAY}});
+const fresh=lang=>({v:1,nid:1,clients:[],recs:[],cfg:{lang,start:600,end:1260,step:30,off:[0],bio:false,bioId:null,pinHash:null,pinSalt:null,lastBk:null,since:TODAY,theme:'dark'}});
 let D,cfg;
-const use=d=>{D=d;cfg=d.cfg};
+const applyTheme=()=>{const l=cfg&&cfg.theme==='light';document.documentElement.dataset.theme=l?'light':'dark';
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=l?'#F5F7FB':'#0B1120';try{localStorage.setItem('barber-theme',l?'light':'dark')}catch(e){}};
+const use=d=>{D=d;cfg=d.cfg;applyTheme()};
 const t=k=>T[cfg.lang][k];
 
 const DBN='barber',STORE='kv';let dbh=null,saveT=0,dirty=false,dv=0;
@@ -180,6 +182,9 @@ const SI={
  unm:'<svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 22 20H2z" fill="currentColor"/><path d="M12 9.5v4.5" stroke="#0B1120" stroke-width="2.3" stroke-linecap="round"/><circle cx="12" cy="17" r="1.3" fill="#0B1120"/></svg>'};
 
 // жест одним пальцем: тап, удержание, перетаскивание
+// После тапа по полотну iOS присылает ещё и click в ту же точку — он попадал в только что открытое окно. Гасим его.
+let EAT=0;
+addEventListener('click',e=>{if(EAT&&performance.now()<EAT){EAT=0;e.stopPropagation();e.preventDefault()}},true);
 function track(e,h){
   const x0=e.clientX,y0=e.clientY,t0=performance.now(),id=e.pointerId;let mode=null,lx=x0,lt=t0,vx=0,pinned=false;TRK++;
   const ht=h.hold?setTimeout(()=>{if(!mode&&!(C&&C.pin)){mode='hold';LOCK=true;h.holdStart&&h.holdStart(x0,y0)}},h.hold):0;
@@ -190,7 +195,7 @@ function track(e,h){
     if(mode==='drag')h.move(dx,dy,ev);else if(mode==='hold')h.holdMove&&h.holdMove(ev.clientX,ev.clientY,dx,dy)};
   const up=ev=>{if(ev.pointerId!==id)return;clearTimeout(ht);removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);LOCK=false;TRK=Math.max(0,TRK-1);
     const dx=ev.clientX-x0,cancel=ev.type==='pointercancel'||pinned;if(performance.now()-lt>90)vx=0;
-    if(!mode){if(!cancel&&performance.now()-t0<600)h.tap&&h.tap(ev)}
+    if(!mode){if(!cancel&&performance.now()-t0<600&&h.tap){EAT=performance.now()+450;h.tap(ev)}}
     else if(mode==='drag')h.end&&h.end(cancel?0:dx,0,cancel?0:vx);
     else if(mode==='hold')h.holdEnd&&h.holdEnd(cancel)};
   addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);
@@ -325,7 +330,7 @@ function qres(q){
 function book(cid){
   if(D.recs.some(r=>r.date===S.nd&&r.time===S.nt)){toast(t('busy'));return}
   D.recs.push({id:newId(),cid,date:S.nd,time:S.nt,st:'plan',amt:0});save();
-  closeSheet();if(S.tab!=='cal')S.view='week';S.date=S.nd;WV.F=S.nd;S.tab='cal';S.cid=null;render();toast(t('booked'));
+  const vis=S.tab==='cal'&&S.view==='week'&&S.nd>=S.date&&S.nd<add(S.date,7);closeSheet();if(S.tab!=='cal')S.view='week';if(!vis)S.date=S.nd;WV.F=S.nd;S.tab='cal';S.cid=null;render();toast(t('booked'));
 }
 function contact(c){
   if(!digits(c.phone))return '';
@@ -407,7 +412,7 @@ function sett(){
   const hrs=(a,b,v,id)=>`<select class="sel" id="${id}" aria-label="${id}">`+Array.from({length:b-a+1},(_,i)=>a+i).map(h=>`<option value="${h*60}"${h*60===v?' selected':''}>${pad(h)}:00</option>`).join('')+'</select>';
   const bd=bkDays(),warn=needBk();
   return `<div class="ptop"><h1>${t('set')}</h1></div>
-  <div class="sect"><div class="card"><div class="it"><span>${t('lang')}</span><div class="seg"><button data-act="lang" data-l="uz" class="${cfg.lang==='uz'?'on':''}">O‘zbekcha</button><button data-act="lang" data-l="ru" class="${cfg.lang==='ru'?'on':''}">Русский</button></div></div></div></div>
+  <div class="sect"><div class="card"><div class="it"><span>${t('lang')}</span><div class="seg"><button data-act="lang" data-l="uz" class="${cfg.lang==='uz'?'on':''}">O‘zbekcha</button><button data-act="lang" data-l="ru" class="${cfg.lang==='ru'?'on':''}">Русский</button></div></div><div class="it"><span>${t('theme')}</span><div class="seg"><button data-act="theme" data-v="dark" class="${cfg.theme!=='light'?'on':''}">${t('thDark')}</button><button data-act="theme" data-v="light" class="${cfg.theme==='light'?'on':''}">${t('thLight')}</button></div></div></div></div>
   <div class="sect"><div class="card"><div class="it"><span>${t('hours')}</span><span class="hh">${hrs(5,12,cfg.start,'hs')} – ${hrs(15,24,cfg.end,'he')}</span></div>
   <div class="it col"><span>${t('daysoff')}</span><div class="dch">${[1,2,3,4,5,6,0].map(i=>`<button data-act="off" data-i="${i}" class="${cfg.off.includes(i)?'on':''}" aria-pressed="${cfg.off.includes(i)}">${WS[cfg.lang][i]}</button>`).join('')}</div></div>
   <div class="it"><span>${t('step')}</span><div class="seg">${[30,60].map(s=>`<button data-act="step" data-s="${s}" class="${cfg.step===s?'on':''}">${s} ${t('min')}</button>`).join('')}</div></div></div></div>
@@ -580,6 +585,7 @@ document.addEventListener('click',e=>{
     case 'rp':S.rp=b.dataset.v;S.sel=null;render();break;
     case 'bsel':S.sel=b.dataset.d;render();break;
     case 'lang':cfg.lang=b.dataset.l;save();render();break;
+    case 'theme':cfg.theme=b.dataset.v==='light'?'light':'dark';save();applyTheme();render();break;
     case 'off':{const i=+b.dataset.i,p=cfg.off.indexOf(i);p<0?cfg.off.push(i):cfg.off.splice(p,1);save();render();break}
     case 'step':cfg.step=+b.dataset.s;save();render();break;
     case 'bio':if(cfg.bio){cfg.bio=false;cfg.bioId=null;save();render()}else bioEnable();break;

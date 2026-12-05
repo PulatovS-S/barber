@@ -1,5 +1,5 @@
 // Офлайн-кэш приложения. При каждом обновлении кода увеличивайте VERSION.
-const VERSION = 'barber-v3';
+const VERSION = 'barber-v4';
 const CORE = ['./', 'index.html', 'app.css', 'app.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
